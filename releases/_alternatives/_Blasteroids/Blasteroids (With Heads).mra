@@ -1,0 +1,81 @@
+<misterromdescription>
+    <name>Blasteroids (With Heads)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Blasteroids</series>
+    <year>1987</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>blstroidh</setname>
+    <parent>blstroid</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>4</num_buttons>
+    <buttons names="Fire,Button 2,Button 3,Button 4,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,X,Y,Select,Start,R,L"/>
+
+    <switches default="CF">
+        <dip name="Service Mode" bits="7" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="blstroidh.zip|blstroid.zip">
+        <part crc="50e0823f" name="136057-1105.5m"/>
+        <part crc="729de7a9" name="136057-1107.67m"/>
+        <part crc="090e42ab" name="136057-1109.8m"/>
+        <part crc="1ff79e67" name="136057-1111.10m"/>
+        <part crc="571139ea" name="mol4.m12"/>
+        <part crc="e4409310" name="136057-1115.13m"/>
+        <part crc="7aaca15e" name="136057-1117.14m"/>
+        <part crc="d27b2d91" name="mol7.m16"/>
+        <part crc="2720ee71" name="136057-1106.5n"/>
+        <part crc="2faecd15" name="136057-1108.67n"/>
+        <part crc="a15e79e1" name="moh2.n8"/>
+        <part crc="4d5fc284" name="136057-1112.10n"/>
+        <part crc="1a74e960" name="moh4.n12"/>
+        <part crc="f423b4f8" name="136057-1116.13n"/>
+        <part crc="56fa3d16" name="136057-1118.14n"/>
+        <part crc="a93cbbe7" name="moh7.n16"/>
+        <part crc="061f0898" name="eheadh0.c6"/>
+        <part crc="0b7a3cb6" name="eheadh1.c5"/>
+        <part crc="ae8df7cb" name="eheadl0.b6"/>
+        <part crc="43971694" name="eheadl1.b5"/>
+        <part crc="baa8b5fe" name="136057-1135.2k"/>
+        <part crc="3c2daa5b" name="136057-1101.1l"/>
+        <part crc="f84f0b97" name="136057-1102.1m"/>
+        <part crc="ae5274f0" name="136057-1103.3l"/>
+        <part crc="4bb72060" name="136057-1104.3m"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            09 00 00 00 CF CF 40 FF FF FF 00 80 80 80 80 80
+            05 06 07 08 00 00 00 00 0D 0E 0F 10 00 00 00 00
+            11 12 17 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 01 20 01 FF FF FF FF 40 01 FF FF FF FF FF
+            FF FF FF 00 00 50 01
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Blasteroids (With Heads) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

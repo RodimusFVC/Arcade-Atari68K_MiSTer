@@ -1,0 +1,92 @@
+<misterromdescription>
+    <name>Guts N' Glory</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Guts N' Glory</series>
+    <year>1989</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>guts</setname>
+    <parent>guts</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>3</num_buttons>
+    <buttons names="Fire,Button 2,Button 3,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,X,Select,Start,R,L"/>
+
+    <switches default="EF">
+        <dip name="Service Mode" bits="1" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="guts.zip">
+        <part crc="ee965058" name="guts-alpha.bin"/>
+        <part crc="b8d8d8da" name="guts-mo0.bin"/>
+        <part crc="d01b5a7f" name="guts-mo1.bin"/>
+        <part crc="4577b807" name="guts-mo2.bin"/>
+        <part crc="4ab03c84" name="guts-mo3.bin"/>
+        <part crc="04cae4fb" name="guts-mo4.bin"/>
+        <part crc="c65322ec" name="guts-mo5.bin"/>
+        <part crc="92602a5f" name="guts-mo6.bin"/>
+        <part crc="71a1911d" name="guts-mo7.bin"/>
+        <part crc="aa273234" name="guts-mo8.bin"/>
+        <part crc="e85a12ef" name="guts-mo9.bin"/>
+        <part crc="da1cc76f" name="guts-moa.bin"/>
+        <part crc="246e7955" name="guts-mob.bin"/>
+        <part crc="1764c272" name="guts-moc.bin"/>
+        <part crc="8220f2f6" name="guts-mod.bin"/>
+        <part crc="ee372eac" name="guts-moe.bin"/>
+        <part crc="028ec56e" name="guts-mof.bin"/>
+        <part crc="3afca24a" name="guts-hi0.50a"/>
+        <part crc="a231f65d" name="guts-hi1.50b"/>
+        <part crc="ce86cf23" name="guts-lo0.40a"/>
+        <part crc="dbdd4910" name="guts-lo1.40b"/>
+        <part crc="9fe065d7" name="guts-snd.10c"/>
+        <part crc="92e9c35d" name="guts-adpcm0.1f"/>
+        <part crc="0afddd3a" name="guts-adpcm1.1e"/>
+        <part crc="1669fdb3" name="guts-pf0.bin"/>
+        <part crc="135c41bd" name="guts-pf1.bin"/>
+        <part crc="c0408d39" name="guts-pf2.bin"/>
+        <part crc="577f25a6" name="guts-pf4.bin"/>
+        <part crc="43cbc0e3" name="guts-pf5.bin"/>
+        <part crc="03c096f4" name="guts-pf6.bin"/>
+        <part crc="2f078b09" name="guts-pf8.bin"/>
+        <part crc="7cb7302d" name="guts-pf9.bin"/>
+        <part crc="a3919dae" name="guts-pfa.bin"/>
+        <part crc="7c571ee8" name="guts-pfc.bin"/>
+        <part crc="979af5b2" name="guts-pfd.bin"/>
+        <part crc="bf384e4d" name="guts-pfe.bin"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            02 00 00 00 FF EF FF 40 FF FF 80 00 80 80 80 80
+            06 05 00 07 00 00 00 00 00 00 00 00 00 00 00 00
+            0E 0D 00 0F 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            02 04 01 24 01 FF FF FF FF 44 01 00 00 FF FF FF
+            FF 54 01 04 00 74 01
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Guts N' Glory (Prototype) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

@@ -1,0 +1,70 @@
+<misterromdescription>
+    <name>Bad Lands</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Bad Lands</series>
+    <year>1989</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Driving</category>
+
+    <setname>badlands</setname>
+    <parent>badlands</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Gas,Start / Fire,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="BF">
+        <dip name="Service Mode" bits="7" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="badlands.zip">
+        <part crc="c15f629e" name="136074-1010.14r"/>
+        <part crc="fb0b6717" name="136074-1011.10r"/>
+        <part crc="0e26bff6" name="136074-1019.14t"/>
+        <part crc="a3da5774" name="136074-1008.20f"/>
+        <part crc="0e2e807f" name="136074-1009.17f"/>
+        <part crc="aa03b4f3" name="136074-1006.27f"/>
+        <part crc="99a20c2c" name="136074-1007.24f"/>
+        <part crc="a05fd146" name="136074-1018.9c"/>
+        <part crc="5d124c6c" name="136074-1012.4n"/>
+        <part crc="b1ec90d6" name="136074-1013.2n"/>
+        <part crc="248a6845" name="136074-1014.4s"/>
+        <part crc="792296d8" name="136074-1015.2s"/>
+        <part crc="878f7c66" name="136074-1016.4u"/>
+        <part crc="ad0071a3" name="136074-1017.2u"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            08 00 00 00 BF 40 00 FF FF FF 00 80 80 80 80 80
+            00 00 00 16 06 0E 00 00 12 11 00 00 00 00 00 00
+            05 0D 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 30 00 50 00 FF FF FF FF 70 00 FF FF FF FF FF
+            FF FF FF 00 00 80 00
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="2048"></nvram>
+
+    <remark>Bad Lands (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

@@ -1,0 +1,102 @@
+<misterromdescription>
+    <name>Peter Pack Rat</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Peter Pack Rat</series>
+    <year>1984</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>peterpak</setname>
+    <parent>peterpak</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Left Throw/P1 Start,Jump,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="7F">
+        <dip name="Service Mode" bits="6" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="peterpak.zip|atarisy1.zip">
+        <part crc="7a29dc07" name="136032.104.f5"/>
+        <part repeat="0x2000">00</part>
+        <part crc="861cfa36" name="136028.136"/>
+        <part crc="8507e5ea" name="136028.137"/>
+        <part repeat="0xC00">00</part>
+        <part crc="88d0be26" name="136032.205.l13"/>
+        <part repeat="0x4000">00</part>
+        <part crc="4f9fc020" name="136028.142"/>
+        <part crc="50267619" name="136028.144"/>
+        <part crc="4183a67a" name="136028.146"/>
+        <part repeat="0x2C000">00</part>
+        <part crc="230e8ba9" name="136028.148"/>
+        <part crc="3c79ef05" name="136032.206.l12"/>
+        <part repeat="0x4000">00</part>
+        <part crc="9fb257cc" name="136028.143"/>
+        <part crc="7b6a5004" name="136028.145"/>
+        <part crc="14e2d97b" name="136028.147"/>
+        <part repeat="0x2C000">00</part>
+        <part crc="0ff0c13a" name="136028.149"/>
+        <part repeat="0x8000">00</part>
+        <part crc="ff712aa2" name="136028.101"/>
+        <part crc="89ea21a1" name="136028.102"/>
+        <part crc="53eaa018" name="136028.138"/>
+        <part repeat="0x200">FF</part>
+        <part crc="354a19cb" name="136028.139"/>
+        <part repeat="0x200">FF</part>
+        <part crc="8d2c4717" name="136028.140"/>
+        <part repeat="0x200">FF</part>
+        <part crc="bf59ea19" name="136028.141"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="83362483" name="136028.150"/>
+        <part repeat="0x200">FF</part>
+        <part crc="6e95094e" name="136028.151"/>
+        <part repeat="0x200">FF</part>
+        <part crc="9553f084" name="136028.152"/>
+        <part repeat="0x200">FF</part>
+        <part crc="c2a9b028" name="136028.153"/>
+        <part repeat="0x14600">FF</part>
+        <part crc="ac9a5a44" name="136028.105"/>
+        <part repeat="0x4200">FF</part>
+        <part crc="51941e64" name="136028.108"/>
+        <part repeat="0x4200">FF</part>
+        <part crc="246599f3" name="136028.111"/>
+        <part repeat="0x4200">FF</part>
+        <part crc="918a5082" name="136028.114"/>
+        <part repeat="0x11200">FF</part>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 00 00 00 7F 87 00 FF FF FF 00 80 80 80 80 80
+            05 14 06 00 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 01 02 03 04 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            01 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
+            FF FF FF FF FF 9D 00 03 02 04
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Peter Pack Rat (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

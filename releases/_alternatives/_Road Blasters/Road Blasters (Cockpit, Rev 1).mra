@@ -1,0 +1,143 @@
+<misterromdescription>
+    <name>Road Blasters (Cockpit, Rev 1)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Road Blasters</series>
+    <year>1987</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>roadblstc1</setname>
+    <parent>roadblst</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>3</num_buttons>
+    <buttons names="Gas,Lasers,Special Weapon,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,X,Select,Start,R,L"/>
+
+    <switches default="7F">
+        <dip name="Service Mode" bits="6" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="roadblstc1.zip|roadblst.zip|atarisy1.zip">
+        <part crc="7a29dc07" name="136032.107.b2"/>
+        <part repeat="0x2000">00</part>
+        <part crc="db4a4d53" name="136048-1174.12d"/>
+        <part crc="c80574af" name="136048-1173.2d"/>
+        <part repeat="0xC00">00</part>
+        <part crc="195c54ad" name="136032.114.j11"/>
+        <part repeat="0x4000">00</part>
+        <part crc="c0ef86df" name="136048-2135.7p"/>
+        <part crc="5382ab85" name="136048-2137.7r"/>
+        <part repeat="0x10000">00</part>
+        <part crc="054273b2" name="136048-2141.7l"/>
+        <part crc="f63dc29a" name="136048-2143.7m"/>
+        <part crc="c6d30d6f" name="136048-2145.7n"/>
+        <part crc="5c1adf67" name="136048-2147.7k"/>
+        <part crc="7275b4dc" name="136032.115.j10"/>
+        <part repeat="0x4000">00</part>
+        <part crc="9637e2f0" name="136048-2136.8p"/>
+        <part crc="c2c75309" name="136048-2138.8r"/>
+        <part repeat="0x10000">00</part>
+        <part crc="49181bec" name="136048-2142.8l"/>
+        <part crc="b1fc5955" name="136048-2144.8m"/>
+        <part crc="16951020" name="136048-2146.8n"/>
+        <part crc="d9ac8966" name="136048-2148.8k"/>
+        <part repeat="0x4000">00</part>
+        <part crc="2e54f95e" name="136048-1149.14e"/>
+        <part crc="ee318052" name="136048-1169.1516e"/>
+        <part crc="75dfec33" name="136048-1170.17e"/>
+        <part crc="fe342d27" name="136048-1101.2s"/>
+        <part repeat="0x200">FF</part>
+        <part crc="17c7e780" name="136048-1102.2r"/>
+        <part repeat="0x200">FF</part>
+        <part crc="39688e01" name="136048-1103.2n"/>
+        <part repeat="0x200">FF</part>
+        <part crc="c8f9bd8e" name="136048-1104.2m"/>
+        <part repeat="0x200">FF</part>
+        <part crc="c69e439e" name="136048-1105.2k"/>
+        <part repeat="0x200">FF</part>
+        <part crc="4ee55796" name="136048-1106.2j"/>
+        <part repeat="0x200">FF</part>
+        <part crc="02117c58" name="136048-1107.3s" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="1e148525" name="136048-1108.2p" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="110ce07e" name="136048-1109.3n" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="c00aa0f4" name="136048-1110.2l" offset="0x0" length="0x8000"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="02117c58" name="136048-1107.3s" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="1e148525" name="136048-1108.2p" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="110ce07e" name="136048-1109.3n" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="c00aa0f4" name="136048-1110.2l" offset="0x8000" length="0x8000"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="c951d014" name="136048-1111.4s" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="95c5a006" name="136048-1112.3r" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="f61f2370" name="136048-1113.4n" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="774a36a8" name="136048-1114.3m" offset="0x0" length="0x8000"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="c951d014" name="136048-1111.4s" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="95c5a006" name="136048-1112.3r" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="f61f2370" name="136048-1113.4n" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="774a36a8" name="136048-1114.3m" offset="0x8000" length="0x8000"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="a47bc79d" name="136048-1115.4r" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="b8a5c215" name="136048-1116.3p" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="2d1c1f64" name="136048-1117.4m" offset="0x8000" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="be879b8e" name="136048-1118.3l" offset="0x8000" length="0x8000"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="a47bc79d" name="136048-1115.4r" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="b8a5c215" name="136048-1116.3p" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="2d1c1f64" name="136048-1117.4m" offset="0x0" length="0x8000"/>
+        <part repeat="0x200">FF</part>
+        <part crc="be879b8e" name="136048-1118.3l" offset="0x0" length="0x8000"/>
+        <part repeat="0x11200">FF</part>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 00 00 00 7F 87 FF FF FF FF 00 80 80 80 80 80
+            07 06 00 00 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            04 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
+            FF FF FF FF FF 9D 00 07 04 07
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Road Blasters (Cockpit, Rev 1) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

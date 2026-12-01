@@ -1,0 +1,130 @@
+<misterromdescription>
+    <name>Road Runner (Rev 1+)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Road Runner</series>
+    <year>1985</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>roadrunn2</setname>
+    <parent>roadrunn</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Left Hop/P1 Start,Right Hop/P2 Start,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="7F">
+        <dip name="Service Mode" bits="6" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="roadrunn2.zip|roadrunn.zip|atarisy1.zip">
+        <part crc="7a29dc07" name="136032.104.f5"/>
+        <part repeat="0x2000">00</part>
+        <part crc="1713c0cd" name="136040-126.7a"/>
+        <part crc="a9ca8795" name="136040-125.5a"/>
+        <part repeat="0xC00">00</part>
+        <part crc="88d0be26" name="136032.205.l13"/>
+        <part repeat="0x4000">00</part>
+        <part crc="fbd43085" name="136040-x28.11c"/>
+        <part crc="6a273375" name="136040-x30.13c"/>
+        <part repeat="0x10000">00</part>
+        <part crc="18f431fe" name="136040-134.12c"/>
+        <part crc="8050bce4" name="136040-136.14c"/>
+        <part crc="a83155ee" name="136040-138.16c"/>
+        <part crc="d1464c88" name="136040-140.17c"/>
+        <part crc="3c79ef05" name="136032.206.l12"/>
+        <part repeat="0x4000">00</part>
+        <part crc="f8d8819b" name="136040-x29.11a"/>
+        <part crc="eb5c4368" name="136040-x31.13a"/>
+        <part repeat="0x10000">00</part>
+        <part crc="cb06f9ab" name="136040-135.12a"/>
+        <part crc="3372a5cf" name="136040-137.14a"/>
+        <part crc="23aead1c" name="136040-139.16a"/>
+        <part crc="f8f2acdf" name="136040-141.17a"/>
+        <part repeat="0x8000">00</part>
+        <part crc="62b9878e" name="136040-143.15e"/>
+        <part crc="6ef1b804" name="136040-144.17e"/>
+        <part crc="26d9f29c" name="136040-101.4b"/>
+        <part repeat="0x200">FF</part>
+        <part crc="8aac0ba4" name="136040-107.9b"/>
+        <part repeat="0x200">FF</part>
+        <part crc="48b74c52" name="136040-113.4f"/>
+        <part repeat="0x200">FF</part>
+        <part crc="17a6510c" name="136040-119.9f"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="ae88f54b" name="136040-102.3b"/>
+        <part repeat="0x200">FF</part>
+        <part crc="a2ac13d4" name="136040-108.8b"/>
+        <part repeat="0x200">FF</part>
+        <part crc="c91c3fcb" name="136040-114.3f"/>
+        <part repeat="0x200">FF</part>
+        <part crc="42d25859" name="136040-120.8f"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="f2d7ef55" name="136040-103.2b"/>
+        <part repeat="0x200">FF</part>
+        <part crc="11a843dc" name="136040-109.7b"/>
+        <part repeat="0x200">FF</part>
+        <part crc="8b1fa5bc" name="136040-115.2f"/>
+        <part repeat="0x200">FF</part>
+        <part crc="ecf278f2" name="136040-121.7f"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="0203d89c" name="136040-104.1b"/>
+        <part repeat="0x200">FF</part>
+        <part crc="64801601" name="136040-110.6b"/>
+        <part repeat="0x200">FF</part>
+        <part crc="52b23a36" name="136040-116.1f"/>
+        <part repeat="0x200">FF</part>
+        <part crc="b1137a9d" name="136040-122.6f"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="398a36f8" name="136040-105.4d"/>
+        <part repeat="0x200">FF</part>
+        <part crc="f08b418b" name="136040-111.9d"/>
+        <part repeat="0x200">FF</part>
+        <part crc="c4394834" name="136040-117.2d"/>
+        <part repeat="0x200">FF</part>
+        <part crc="dafd3dbe" name="136040-123.7d"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="36a77bc5" name="136040-106.3d"/>
+        <part repeat="0x200">FF</part>
+        <part crc="b6624f3c" name="136040-112.8d"/>
+        <part repeat="0x200">FF</part>
+        <part crc="f489a968" name="136040-118.1d"/>
+        <part repeat="0x200">FF</part>
+        <part crc="524d65f7" name="136040-124.6d"/>
+        <part repeat="0x10E00">FF</part>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 00 00 00 7F 87 FF FF FF FF 00 80 80 80 80 80
+            05 06 00 00 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            03 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
+            FF FF FF FF FF 9D 00 06 03 07
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Road Runner (Rev 1+) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

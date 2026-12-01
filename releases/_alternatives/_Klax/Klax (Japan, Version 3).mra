@@ -1,0 +1,68 @@
+<misterromdescription>
+    <name>Klax (Japan, Version 3)</name>
+    <region>Japan</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Klax</series>
+    <year>1990</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>klaxj3</setname>
+    <parent>klax</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>4-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>1</num_buttons>
+    <buttons names="Fire,-,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,Select,Start,R,L"/>
+
+    <switches default="FF">
+        <dip name="Service Mode" bits="3" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="klaxj3.zip|klax.zip">
+        <part crc="5c551e92" name="136075-2014.17y"/>
+        <part crc="36764bbc" name="136075-2013.17w"/>
+        <part crc="ab2aa50b" name="136075-3406.3n"/>
+        <part crc="89d515ce" name="136075-2408.3k"/>
+        <part crc="9dc9a590" name="136075-3405.1n"/>
+        <part crc="48ce4edb" name="136075-2407.1k"/>
+        <part crc="4d24c768" name="136075-1015.14b"/>
+        <part crc="12e9b4b7" name="136075-1016.12b"/>
+        <part crc="15290a0d" name="136075-2010.17x"/>
+        <part crc="c0d9eb0f" name="136075-2012.12x"/>
+        <part crc="6368dbaf" name="136075-2009.17u"/>
+        <part crc="e83cca91" name="136075-2011.12u"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            04 01 00 00 FF F7 FF FF FF FF 80 80 80 00 80 80
+            11 12 00 00 00 00 00 00 05 00 00 00 04 03 02 01
+            00 00 00 00 00 00 00 00 0D 00 00 00 0C 0B 0A 09
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 20 00 40 00 FF FF FF FF FF FF FF FF FF FF FF
+            FF 60 00 00 00 80 00
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="2048"></nvram>
+
+    <remark>Klax (Japan, Version 3) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

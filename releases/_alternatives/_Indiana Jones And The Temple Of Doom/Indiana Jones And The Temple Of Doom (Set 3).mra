@@ -1,0 +1,111 @@
+<misterromdescription>
+    <name>Indiana Jones And The Temple Of Doom (Set 3)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Indiana Jones And The Temple Of Doom</series>
+    <year>1985</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>indytemp3</setname>
+    <parent>indytemp</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>1</num_buttons>
+    <buttons names="Left Whip/P1 Start,-,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,Select,Start,R,L"/>
+
+    <switches default="7F">
+        <dip name="Service Mode" bits="6" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="indytemp3.zip|indytemp.zip|atarisy1.zip">
+        <part crc="7a29dc07" name="136032.104.f5"/>
+        <part repeat="0x2000">00</part>
+        <part crc="4f96e57c" name="136036.152"/>
+        <part crc="7daf351f" name="136036.151"/>
+        <part repeat="0xC00">00</part>
+        <part crc="88d0be26" name="136032.205.l13"/>
+        <part repeat="0x4000">00</part>
+        <part crc="1e80108f" name="232.10b"/>
+        <part crc="86be7e07" name="234.12b"/>
+        <part crc="3a076fd2" name="256.15b"/>
+        <part repeat="0x24000">00</part>
+        <part crc="10372888" name="158.16b"/>
+        <part crc="3c79ef05" name="136032.206.l12"/>
+        <part repeat="0x4000">00</part>
+        <part crc="8ae54c0c" name="231.10a"/>
+        <part crc="bfcea7ae" name="233.12a"/>
+        <part crc="15293606" name="257.15a"/>
+        <part repeat="0x24000">00</part>
+        <part crc="50f890a8" name="159.16a"/>
+        <part repeat="0x4000">00</part>
+        <part crc="95294641" name="136036.153"/>
+        <part crc="cbfc6adb" name="136036.154"/>
+        <part crc="4c8233ac" name="136036.155"/>
+        <part crc="ffa8749c" name="136036.135"/>
+        <part repeat="0x200">FF</part>
+        <part crc="b682bfca" name="136036.139"/>
+        <part repeat="0x200">FF</part>
+        <part crc="7697da26" name="136036.143"/>
+        <part repeat="0x200">FF</part>
+        <part crc="4e9d664c" name="136036.147"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="b2b403aa" name="136036.136"/>
+        <part repeat="0x200">FF</part>
+        <part crc="ec0c19ca" name="136036.140"/>
+        <part repeat="0x200">FF</part>
+        <part crc="4407df98" name="136036.144"/>
+        <part repeat="0x200">FF</part>
+        <part crc="70dce06d" name="136036.148"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="3f352547" name="136036.137"/>
+        <part repeat="0x200">FF</part>
+        <part crc="9cbdffd0" name="136036.141"/>
+        <part repeat="0x200">FF</part>
+        <part crc="e828e64b" name="136036.145"/>
+        <part repeat="0x200">FF</part>
+        <part crc="81503a23" name="136036.149"/>
+        <part repeat="0x10600">FF</part>
+        <part crc="48c4d79d" name="136036.138"/>
+        <part repeat="0x200">FF</part>
+        <part crc="7faae75f" name="136036.142"/>
+        <part repeat="0x200">FF</part>
+        <part crc="8ae5a7b5" name="136036.146"/>
+        <part repeat="0x200">FF</part>
+        <part crc="a10c4bd9" name="136036.150"/>
+        <part repeat="0x10600">FF</part>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 00 00 00 7F 87 00 FF FF FF 00 80 80 80 80 80
+            05 14 00 00 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 01 02 03 04 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            02 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
+            FF FF FF FF FF 9D 00 04 02 05
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Indiana Jones And The Temple Of Doom (Set 3) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

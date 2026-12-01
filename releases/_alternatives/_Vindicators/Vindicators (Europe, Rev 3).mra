@@ -1,0 +1,76 @@
+<misterromdescription>
+    <name>Vindicators (Europe, Rev 3)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Vindicators</series>
+    <year>1988</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>vindictre3</setname>
+    <parent>vindictr</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>2-way</joystick>
+    <special_controls>twin stick (2-way fire stick)</special_controls>
+    <num_buttons>6</num_buttons>
+    <buttons names="Left Fire,Left Thumb,Right Fire,Right Thumb,Coin,Start 1P,Start 2P,Pause,R Down,R Up,-" default="A,B,X,Y,Select,Start,R,L"/>
+
+    <switches default="EF">
+        <dip name="Service Mode" bits="1" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="vindictre3.zip|vindictr.zip">
+        <part crc="f99b631a" name="136059-1123.16n"/>
+        <part crc="062f8e52" name="136059-1104.12p"/>
+        <part crc="0e4366fa" name="136059-1116.19p" offset="0x0" length="0x10000"/>
+        <part crc="0e4366fa" name="136059-1116.19p" offset="0x0" length="0x10000"/>
+        <part crc="09123b57" name="136059-1103.8p"/>
+        <part crc="6b757bca" name="136059-1115.2p" offset="0x0" length="0x10000"/>
+        <part crc="6b757bca" name="136059-1115.2p" offset="0x0" length="0x10000"/>
+        <part crc="a5268c4f" name="136059-1102.12r"/>
+        <part crc="609f619e" name="136059-1114.19r" offset="0x0" length="0x10000"/>
+        <part crc="609f619e" name="136059-1114.19r" offset="0x0" length="0x10000"/>
+        <part crc="2d07fdaa" name="136059-1101.8r"/>
+        <part crc="0a2aba63" name="136059-1113.2r" offset="0x0" length="0x10000"/>
+        <part crc="0a2aba63" name="136059-1113.2r" offset="0x0" length="0x10000"/>
+        <part crc="af5ba4a8" name="136059-3117.d1"/>
+        <part crc="f0516142" name="136059-3119.f1"/>
+        <part crc="9b6111e0" name="136059-2121.k1"/>
+        <part crc="c87b0581" name="136059-3118.d3"/>
+        <part crc="32a3729f" name="136059-3120.f3"/>
+        <part crc="8d029a28" name="136059-2122.k3"/>
+        <part crc="d2212c0a" name="136059-1124.2k"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            07 00 00 00 FF EF FF 40 FF FF 80 00 80 80 80 80
+            05 07 06 08 01 29 02 28 00 00 00 00 00 00 00 00
+            0D 0F 0E 10 09 2D 0A 2C 11 12 17 00 00 00 00 00
+            13 14 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 04 01 34 01 FF FF FF FF 64 01 00 00 FF FF FF
+            FF FF FF 04 00 FF FF
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Vindicators (Europe, Rev 3) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

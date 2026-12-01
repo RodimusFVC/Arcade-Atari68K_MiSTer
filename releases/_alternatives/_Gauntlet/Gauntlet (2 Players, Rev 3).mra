@@ -1,0 +1,83 @@
+<misterromdescription>
+    <name>Gauntlet (2 Players, Rev 3)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Gauntlet</series>
+    <year>1985</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>gauntlet2pr3</setname>
+    <parent>gauntlet</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>2</num_buttons>
+    <buttons names="Fire,Button 2,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="A,B,Select,Start,R,L"/>
+
+    <switches default="48">
+        <dip name="Service Mode" bits="3" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="gauntlet2pr3.zip|gauntlet.zip">
+        <part crc="6c276a1d" name="136037-104.6p"/>
+        <part crc="91700f33" name="136037-111.1a"/>
+        <part crc="869330be" name="136037-112.1b"/>
+        <part crc="d497d0a8" name="136037-113.1l"/>
+        <part crc="29ef9882" name="136037-114.1mn"/>
+        <part crc="9510b898" name="136037-115.2a"/>
+        <part crc="11e0ac5b" name="136037-116.2b"/>
+        <part crc="29a5db41" name="136037-117.2l"/>
+        <part crc="8bf3b263" name="136037-118.2mn"/>
+        <part crc="0e1af1b4" name="136041-207.9a" offset="0x4000" length="0x4000"/>
+        <part crc="0e1af1b4" name="136041-207.9a" offset="0x0" length="0x4000"/>
+        <part repeat="0x14000">00</part>
+        <part crc="6d99ed51" name="136037-205.10a"/>
+        <part crc="5acbcd2b" name="136041-309.7a" offset="0x4000" length="0x4000"/>
+        <part crc="5acbcd2b" name="136041-309.7a" offset="0x0" length="0x4000"/>
+        <part crc="bf51a238" name="136041-208.9b" offset="0x4000" length="0x4000"/>
+        <part crc="bf51a238" name="136041-208.9b" offset="0x0" length="0x4000"/>
+        <part repeat="0x14000">00</part>
+        <part crc="545ead91" name="136037-206.10b"/>
+        <part crc="1889ab77" name="136041-310.7b" offset="0x4000" length="0x4000"/>
+        <part crc="1889ab77" name="136041-310.7b" offset="0x0" length="0x4000"/>
+        <part repeat="0x4000">00</part>
+        <part crc="6ee7f3cc" name="136037-120.16r"/>
+        <part crc="fa19861f" name="136037-119.16s"/>
+        <part crc="2964f76f" name="74s472-136037-101.7u"/>
+        <part crc="4d4fec6c" name="74s472-136037-102.5l"/>
+        <part crc="6c5ccf08" name="74s287-136037-103.4r"/>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            01 00 00 00 FF FF FF FF 48 FF 80 80 80 80 00 80
+            06 05 00 00 04 03 02 01 0E 0D 00 00 0C 0B 0A 09
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 17 12 11 00 00 00 00
+            02 44 00 6C 00 FF FF FF FF 94 00 00 00 A4 00 FF
+            FF FF FF 04 00 FF FF
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Gauntlet (2 Players, Rev 3) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>

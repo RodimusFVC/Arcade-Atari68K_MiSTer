@@ -1,0 +1,101 @@
+<misterromdescription>
+    <name>Marble Madness (Set 4)</name>
+    <region>World</region>
+    <homebrew>no</homebrew>
+    <bootleg>no</bootleg>
+    <version></version>
+    <alternative></alternative>
+    <platform></platform>
+    <series>Marble Madness</series>
+    <year>1984</year>
+    <manufacturer>Atari Games</manufacturer>
+    <category>Maze</category>
+
+    <setname>marble4</setname>
+    <parent>marble</parent>
+    <mameversion>0289</mameversion>
+    <rbf>Atari68K</rbf>
+    <about></about>
+
+    <resolution>15kHz</resolution>
+    <rotation>horizontal</rotation>
+    <flip>yes</flip>
+
+    <players>2 (alternating)</players>
+    <joystick>8-way</joystick>
+    <special_controls></special_controls>
+    <num_buttons>0</num_buttons>
+    <buttons names="-,-,-,-,Coin,Start 1P,Start 2P,Pause,-,-,-" default="Select,Start,R,L"/>
+
+    <switches default="7F">
+        <dip name="Service Mode" bits="6" ids="Off,On" values="1,0"/>
+    </switches>
+
+    <!-- Index 0: ROM -->
+    <rom index="0" md5="none" zip="marble4.zip|marble.zip|atarisy1.zip">
+        <part crc="7a29dc07" name="136032.104.f5"/>
+        <part repeat="0x2000">00</part>
+        <part crc="2101b0ed" name="136033.118"/>
+        <part crc="19f6e767" name="136033.119"/>
+        <part repeat="0xC00">00</part>
+        <part crc="88d0be26" name="136032.205.l13"/>
+        <part repeat="0x4000">00</part>
+        <part crc="4dc2987a" name="136033.323"/>
+        <part crc="743f6c5c" name="136033.225"/>
+        <part crc="d06d2c22" name="136033.227"/>
+        <part crc="c81d5c14" name="136033.229"/>
+        <part repeat="0x28000">00</part>
+        <part crc="f3b8745b" name="136033.107"/>
+        <part crc="3c79ef05" name="136032.206.l12"/>
+        <part repeat="0x4000">00</part>
+        <part crc="e22e6e11" name="136033.324"/>
+        <part crc="aeb711e3" name="136033.226"/>
+        <part crc="e69cec16" name="136033.228"/>
+        <part crc="526ce8ad" name="136033.230"/>
+        <part repeat="0x28000">00</part>
+        <part crc="e51eecaa" name="136033.108"/>
+        <part repeat="0x8000">00</part>
+        <part crc="2e2e0df8" name="136033.257"/>
+        <part crc="1b9655cd" name="136033.258"/>
+        <part crc="7a45f5c1" name="136033.137"/>
+        <part crc="7e954a88" name="136033.138"/>
+        <part repeat="0x200">FF</part>
+        <part crc="1eb1bb5f" name="136033.139"/>
+        <part crc="8a82467b" name="136033.140"/>
+        <part repeat="0x200">FF</part>
+        <part crc="52448965" name="136033.141"/>
+        <part crc="b4a70e4f" name="136033.142"/>
+        <part repeat="0x200">FF</part>
+        <part crc="7156e449" name="136033.143"/>
+        <part crc="4c3e4c79" name="136033.144"/>
+        <part repeat="0x200">FF</part>
+        <part crc="9062be7f" name="136033.145"/>
+        <part crc="14566dca" name="136033.146"/>
+        <part repeat="0xC400">FF</part>
+        <part crc="b6658f06" name="136033.149"/>
+        <part repeat="0x4200">FF</part>
+        <part crc="84ee1c80" name="136033.151"/>
+        <part repeat="0x4200">FF</part>
+        <part crc="daa02926" name="136033.153"/>
+        <part repeat="0x19000">FF</part>
+    </rom>
+
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 00 00 00 7F 87 FF FF FF FF 00 80 80 80 80 80
+            13 14 00 00 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
+            FF FF FF FF FF 9D 00 02 01 00
+        </part>
+    </rom>
+
+    <!-- Index 4: NVRAM -->
+    <rom index="4"></rom>
+    <nvram index="4" size="512"></nvram>
+
+    <remark>Marble Madness (Set 4) (Atari Games)</remark>
+    <mratimestamp>20261030000000</mratimestamp>
+</misterromdescription>
