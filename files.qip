@@ -29,12 +29,14 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m68ksv/m68ksv_all.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m68ksv/m68ksv_fleet.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/adc0808/adc0808.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/okim6295/okim6295.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/fmsv/fmsv_tables.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/fmsv/fmsv_rate.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/fmsv/fmsv_eg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/fmsv/fmsv_op.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/fmsv/fmsv_fp.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym2151sv/ym2151sv_tables.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym2151sv/ym2151sv_lfo.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym2151sv/ym2151sv_pg.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym2151sv/ym2151sv_eg.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym2151sv/ym2151sv_op.sv
-set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym2151sv/ym2151sv_fp.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym2151sv/ym2151sv.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ym2151sv/ym2151sv_fleet.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/via6522/via6522.sv
