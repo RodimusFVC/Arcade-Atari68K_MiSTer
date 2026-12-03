@@ -24,7 +24,7 @@
 //  bit 0 at {playfield pen bit 3, playfield colour, MO colour} is set. Palette 512 x xRGB_555.
 //  Pools used:
 //    m68k_0           68000 main (68010 build); autovectored
-//    t65_0, jt51_0    JSA I 6502 + YM2151
+//    t65_0, ym2151_0    JSA I 6502 + YM2151
 //    ROM cache        banks 0 / 1 main hi / lo (program word cache misses), 2 6502; one board arbiter (main, sound)
 //    tile cache       playfield ("tiles" role, 8-bit region: one request = one whole 8 x 8 tile, plane stride 8) and MO
 //                     ("obj" role: plane 0 = low half, plane 1 = high half 0x80000 further = 2 rows of 16 pixels)
@@ -65,8 +65,8 @@ module blstroid_board
 
     output chip_pool_pkg::t65_i_t          t65_0_i,
     input  chip_pool_pkg::t65_o_t          t65_0_o,
-    output chip_pool_pkg::jt51_i_t         jt51_0_i,
-    input  chip_pool_pkg::jt51_o_t         jt51_0_o,
+    output chip_pool_pkg::ym2151_i_t         ym2151_0_i,
+    input  chip_pool_pkg::ym2151_o_t         ym2151_0_o,
 
     output ram_pool_pkg::pram_i_t [18:0]   pr_i,
     input  ram_pool_pkg::pram_o_t [18:0]   pr_o,
@@ -348,7 +348,7 @@ logic        s_ev_irq_ack;
 // RDIO: 7 self test (0: the test line is inverted twice), 6 command pending (active low), 5 response full, 4 TMS ready
 // (not fitted: 0), 3 0, 2:0 coins (JSAI port)
 wire [7:0] s_rdio = {1'b0, ~m2s_ready, s2m_ready, 1'b0, 1'b0, in_ports[18:16]};
-wire [7:0] s_io_d = s_ym ? jt51_0_o.dout
+wire [7:0] s_io_d = s_ym ? ym2151_0_o.dout
                   : s_io0 ? (sa[2:1] == 2'd1 ? m2s_data : sa[2:1] == 2'd2 ? s_rdio : 8'h00)
                   : 8'hFF;
 wire s_romread = srw && (s_rom || s_bank);
@@ -424,7 +424,7 @@ always_comb begin
     t65_0_i.res_n  = ~snd_rst;
     t65_0_i.enable = s_en;
     t65_0_i.rdy    = 1'b1;
-    t65_0_i.irq_n  = ~(timed_int || !jt51_0_o.irq_n);
+    t65_0_i.irq_n  = ~(timed_int || !ym2151_0_o.irq_n);
     t65_0_i.nmi_n  = ~m2s_ready;
     t65_0_i.di     = s_di;
 end
@@ -490,20 +490,21 @@ end
 /////////////////////////////  Sound chips and mixer  /////////////////////////////
 
 always_comb begin
-    jt51_0_i        = '0;
-    jt51_0_i.rst    = snd_rst | ~wrio[0];
-    jt51_0_i.cen    = ce_358;
-    jt51_0_i.cen_p1 = ce_179;
-    jt51_0_i.cs_n   = ~ym_wr;
-    jt51_0_i.wr_n   = ~ym_wr;
-    jt51_0_i.a0     = sa[0];
-    jt51_0_i.din    = t65_0_o.dout;
+    ym2151_0_i        = '0;
+    ym2151_0_i.rst    = reset;
+    ym2151_0_i.ce     = ce_358;
+    ym2151_0_i.cs_n   = ~ym_wr;
+    ym2151_0_i.we_n   = ~ym_wr;
+    ym2151_0_i.rd_n   = 1'b1;
+    ym2151_0_i.a0     = sa[0];
+    ym2151_0_i.din    = t65_0_o.dout;
+    ym2151_0_i.ic_n   = wrio[0];         // /IC (YM2151 reset, low = reset): writes ignored while low
 end
 
 // stereo: each YM2151 output x 0.60 x (mix[3:1] / 7) = x g x 351 / 4096 (shift-add, no multiplier)
 always_ff @(posedge clk) begin
-    audio_l <= sat16(kym(ych(jt51_0_o.left, mix[3:1])) >>> 12);
-    audio_r <= sat16(kym(ych(jt51_0_o.right, mix[3:1])) >>> 12);
+    audio_l <= sat16(kym(ych(ym2151_0_o.left, mix[3:1])) >>> 12);
+    audio_r <= sat16(kym(ych(ym2151_0_o.right, mix[3:1])) >>> 12);
 end
 
 function automatic [15:0] sat16(input signed [31:0] v);
@@ -674,7 +675,7 @@ end
 
 /* verilator lint_off UNUSED */
 wire unused = ^{game_cfg, in_ports, analog, m68k_0_o, pr_o, mw0[6:4], mw1[15], mw2, mw3[5:4], ve_o, t65_0_o.sync,
-                jt51_0_o.ct1, jt51_0_o.ct2, wrio[5:1], mix};
+                ym2151_0_o.ct1, ym2151_0_o.ct2, wrio[5:1], mix};
 /* verilator lint_on UNUSED */
 
 endmodule

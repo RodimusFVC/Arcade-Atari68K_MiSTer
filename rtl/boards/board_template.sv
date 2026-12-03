@@ -55,8 +55,8 @@ module board_template
 
     output chip_pool_pkg::t65_i_t          t65_0_i,
     input  chip_pool_pkg::t65_o_t          t65_0_o,
-    output chip_pool_pkg::jt51_i_t         jt51_0_i,
-    input  chip_pool_pkg::jt51_o_t         jt51_0_o,
+    output chip_pool_pkg::ym2151_i_t         ym2151_0_i,
+    input  chip_pool_pkg::ym2151_o_t         ym2151_0_o,
     output chip_pool_pkg::pokey_i_t        pokey_0_i,
     input  chip_pool_pkg::pokey_o_t        pokey_0_o,
     output chip_pool_pkg::pokey_i_t        pokey_1_i,

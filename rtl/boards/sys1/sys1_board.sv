@@ -20,7 +20,7 @@
 //    m68k_0           68010 main, autovectored interrupts (VPA on IACK): IRQ2 ADC, IRQ3 MO timer, IRQ4 VBLANK,
 //                     IRQ6 sound response
 //    t65_0            6502 sound CPU; its enable is held back until the cycle's data is ready (ROM cache misses)
-//    jt51_0, pokey_0, tms5220rsws_0, via6522_0, adc_0
+//    ym2151_0, pokey_0, tms5220rsws_0, via6522_0, adc_0
 //    slapstic_2 (107), slapstic_4..8 (103 / 105 / 108 / 109 / 110): the set's chip sees every main CPU access
 //    ROM cache        68010 program misses (banks 0 / 1 = maincpu_hi / _lo), 6502 program (bank 2 = snd); one board
 //                     arbiter in front of it (68010 first)
@@ -68,8 +68,8 @@ module sys1_board
 
     output chip_pool_pkg::t65_i_t          t65_0_i,
     input  chip_pool_pkg::t65_o_t          t65_0_o,
-    output chip_pool_pkg::jt51_i_t         jt51_0_i,
-    input  chip_pool_pkg::jt51_o_t         jt51_0_o,
+    output chip_pool_pkg::ym2151_i_t         ym2151_0_i,
+    input  chip_pool_pkg::ym2151_o_t         ym2151_0_o,
     output chip_pool_pkg::pokey_i_t        pokey_0_i,
     input  chip_pool_pkg::pokey_o_t        pokey_0_o,
     output chip_pool_pkg::tms5220rsws_i_t  tms5220rsws_0_i,
@@ -526,7 +526,7 @@ logic  [7:0] ev_s_main_d;
 
 // 1820: coins (active low), 68K command pending, response pending, self-test (bit 7 flips while F60000 bit 6 is low)
 wire [7:0] s_sw   = {in_ports[15] ^ ~in_ports[6], in_ports[14:13], main_pend, snd_pend, in_ports[10:8]};
-wire [7:0] s_io_d = s_dev == 3'd0 ? jt51_0_o.dout : s_dev == 3'd1 ? snd_latch : s_dev == 3'd2 ? s_sw
+wire [7:0] s_io_d = s_dev == 3'd0 ? ym2151_0_o.dout : s_dev == 3'd1 ? snd_latch : s_dev == 3'd2 ? s_sw
                   : s_dev == 3'd7 ? pokey_0_o.dout : 8'h00;
 
 always_ff @(posedge clk) begin
@@ -583,7 +583,7 @@ always_comb begin
     t65_0_i.res_n  = ~snd_rst;
     t65_0_i.enable = s_en;
     t65_0_i.rdy    = 1'b1;
-    t65_0_i.irq_n  = jt51_0_o.irq_n;            // YM2151 timer interrupt
+    t65_0_i.irq_n  = ym2151_0_o.irq_n;            // YM2151 timer interrupt
     t65_0_i.nmi_n  = ~snd_pend;                 // command latch full
     t65_0_i.di     = s_di;
 end
@@ -843,14 +843,15 @@ always_comb begin
 end
 
 always_comb begin
-    jt51_0_i        = '0;
-    jt51_0_i.rst    = snd_rst | ~outl[0];                    // Q0: music reset, low = reset
-    jt51_0_i.cen    = ce_358;
-    jt51_0_i.cen_p1 = ce_179;
-    jt51_0_i.cs_n   = ~ym_wr;
-    jt51_0_i.wr_n   = ~ym_wr;
-    jt51_0_i.a0     = sa[0];
-    jt51_0_i.din    = t65_0_o.dout;
+    ym2151_0_i        = '0;
+    ym2151_0_i.rst    = reset;
+    ym2151_0_i.ce     = ce_358;
+    ym2151_0_i.cs_n   = ~ym_wr;
+    ym2151_0_i.we_n   = ~ym_wr;
+    ym2151_0_i.rd_n   = 1'b1;
+    ym2151_0_i.a0     = sa[0];
+    ym2151_0_i.din    = t65_0_o.dout;
+    ym2151_0_i.ic_n   = outl[0];         // /IC (YM2151 reset, low = reset): writes ignored while low
 
     pokey_0_i         = '0;
     pokey_0_i.reset_n = ~snd_rst;
@@ -873,8 +874,8 @@ end
 wire [5:0]  pk_sum = {2'd0, pokey_0_o.ch0} + {2'd0, pokey_0_o.ch1} + {2'd0, pokey_0_o.ch2} + {2'd0, pokey_0_o.ch3};
 logic signed [31:0] ym_l, ym_r, pk_m, tm_m;
 always_ff @(posedge clk) begin
-    ym_l <= k1966(jt51_0_o.left);
-    ym_r <= k1966(jt51_0_o.right);
+    ym_l <= k1966(ym2151_0_o.left);
+    ym_r <= k1966(ym2151_0_o.right);
     pk_m <= k131(pk_sum);
     tm_m <= has_sp ? k2458(tms5220rsws_0_o.audio) : 32'sd0;
     audio_l <= sat16(tz12(ym_l + tm_m + (pk_m <<< 12)));

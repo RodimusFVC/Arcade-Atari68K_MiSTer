@@ -23,7 +23,7 @@
 //  Merge: the MO pixel shows if its priority bit is set or the playfield pen bit 3 is clear.
 //  Pools used:
 //    m68k_0           68000 main (68010 build); autovector IRQ1 / IRQ2
-//    t65_0, jt51_0    6502 sound CPU, YM2151
+//    t65_0, ym2151_0    6502 sound CPU, YM2151
 //    ROM cache        banks 0 / 1 main hi / lo, 2 6502 (main word-cache misses first)
 //    tile cache       playfield ("tiles" role): one request = the whole 32-byte tile (stride 8, rows 4 bytes);
 //                     MO ("obj" role): a 16 x 8 tile is 64 bytes, one request = rows 0-3 or 4-7 of both halves
@@ -64,8 +64,8 @@ module badlands_board
 
     output chip_pool_pkg::t65_i_t          t65_0_i,
     input  chip_pool_pkg::t65_o_t          t65_0_o,
-    output chip_pool_pkg::jt51_i_t         jt51_0_i,
-    input  chip_pool_pkg::jt51_o_t         jt51_0_o,
+    output chip_pool_pkg::ym2151_i_t         ym2151_0_i,
+    input  chip_pool_pkg::ym2151_o_t         ym2151_0_o,
 
     output ram_pool_pkg::pram_i_t [18:0]   pr_i,
     input  ram_pool_pkg::pram_o_t [18:0]   pr_o,
@@ -98,7 +98,7 @@ always_ff @(posedge clk) begin
 end
 
 wire run    = ~pause;
-wire ce_179 = run && div24 == 5'd0;                          // 6502 cycle, YM2151 cen_p1
+wire ce_179 = run && div24 == 5'd0;                          // 6502 cycle
 wire ce_358 = run && (div24 == 5'd0 || div24 == 5'd12);      // YM2151 cen
 assign m68k_0_cen_p = run && ph == 3'd0;
 assign m68k_0_cen_n = run && ph == 3'd3;
@@ -347,7 +347,7 @@ logic  [7:0] ev_s_d;
 // status 2804: 7 self test (active low), 6 command latch full (active low), 5 response latch full, 4 self test
 // (active high), 3:2 0, 1 coin 1, 0 coin 2 (active high)
 wire [7:0] s_stat = {in_ports[7], ~snd_pend, main_pend, ~in_ports[7], 2'b00, in_ports[9:8]};
-wire [7:0] s_io_d = s_ym ? jt51_0_o.dout
+wire [7:0] s_io_d = s_ym ? ym2151_0_o.dout
                   : s_io0 ? (sa[2:1] == 2'd1 ? snd_latch : sa[2:1] == 2'd2 ? s_stat : sa[2:1] == 2'd3 ? 8'hFF : 8'h00)
                   : 8'h00;
 wire        s_romread = srw && (s_rom || s_bank);
@@ -478,20 +478,21 @@ end
 /////////////////////////////  YM2151 and audio  /////////////////////////////
 
 always_comb begin
-    jt51_0_i        = '0;
-    jt51_0_i.rst    = snd_rst | ~wrio[0];
-    jt51_0_i.cen    = ce_358;
-    jt51_0_i.cen_p1 = ce_179;
-    jt51_0_i.cs_n   = ~ym_wr;
-    jt51_0_i.wr_n   = ~ym_wr;
-    jt51_0_i.a0     = sa[0];
-    jt51_0_i.din    = t65_0_o.dout;
+    ym2151_0_i        = '0;
+    ym2151_0_i.rst    = reset;
+    ym2151_0_i.ce     = ce_358;
+    ym2151_0_i.cs_n   = ~ym_wr;
+    ym2151_0_i.we_n   = ~ym_wr;
+    ym2151_0_i.rd_n   = 1'b1;
+    ym2151_0_i.a0     = sa[0];
+    ym2151_0_i.din    = t65_0_o.dout;
+    ym2151_0_i.ic_n   = wrio[0];         // /IC (YM2151 reset, low = reset): writes ignored while low
 end
 
 // mono speaker: YM2151 left and right x 0.30 each = (L + R) x 1229 / 4096 (1024 + 128 + 64 + 8 + 4 + 1, shifted adds)
 logic signed [31:0] ym_m;
 always_ff @(posedge clk) begin
-    ym_m    <= k1229($signed({jt51_0_o.left[15], jt51_0_o.left}) + $signed({jt51_0_o.right[15], jt51_0_o.right}));
+    ym_m    <= k1229($signed({ym2151_0_o.left[15], ym2151_0_o.left}) + $signed({ym2151_0_o.right[15], ym2151_0_o.right}));
     audio_l <= sat16(ym_m >>> 12);
     audio_r <= sat16(ym_m >>> 12);
 end
@@ -640,8 +641,8 @@ always_comb begin
 end
 
 /* verilator lint_off UNUSED */
-wire unused = ^{game_cfg, in_ports, analog, m68k_0_o, pr_o, mw1[6:4], mw3[6:4], ve_o, t65_0_o.sync, jt51_0_o.ct1,
-                jt51_0_o.ct2, jt51_0_o.irq_n, m_c[12]};
+wire unused = ^{game_cfg, in_ports, analog, m68k_0_o, pr_o, mw1[6:4], mw3[6:4], ve_o, t65_0_o.sync, ym2151_0_o.ct1,
+                ym2151_0_o.ct2, ym2151_0_o.irq_n, m_c[12]};
 /* verilator lint_on UNUSED */
 
 endmodule

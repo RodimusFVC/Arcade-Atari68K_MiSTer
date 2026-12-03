@@ -17,7 +17,7 @@
 //  left output drives the right speaker and vice versa.
 //  Pools used:
 //    m68k_0           68000 main (68010 build); autovector IRQ1 / IRQ2
-//    t65_0, jt51_0    JSA I 6502 + YM2151
+//    t65_0, ym2151_0    JSA I 6502 + YM2151
 //    slapstic_2       137412-107
 //    ROM cache        banks 0 / 1 main hi / lo, 2 6502; one board arbiter (main first)
 //    gfx window       alpha chars at window 0x0000
@@ -64,8 +64,8 @@ module xybots_board
 
     output chip_pool_pkg::t65_i_t          t65_0_i,
     input  chip_pool_pkg::t65_o_t          t65_0_o,
-    output chip_pool_pkg::jt51_i_t         jt51_0_i,
-    input  chip_pool_pkg::jt51_o_t         jt51_0_o,
+    output chip_pool_pkg::ym2151_i_t         ym2151_0_i,
+    input  chip_pool_pkg::ym2151_o_t         ym2151_0_o,
     output chip_pool_pkg::slapstic_i_t     slapstic_2_i,
     input  chip_pool_pkg::slapstic_o_t     slapstic_2_o,
 
@@ -376,7 +376,7 @@ logic  [7:0] s_ev_d;
 // RDIO: 7 self test (always 0: the test line is inverted twice on this board), 6 command pending (active low),
 // 5 response full, 4 TMS ready (not fitted: 0), 3 0, 2:0 coins (bit 0 = coin 2, bit 1 = coin 1, bit 2 = coin 3)
 wire [7:0] s_rdio = {1'b0, ~m2s_ready, s2m_ready, 1'b0, 1'b0, in_ports[26:24]};
-wire [7:0] s_io_d = s_ym ? jt51_0_o.dout
+wire [7:0] s_io_d = s_ym ? ym2151_0_o.dout
                   : s_io0 ? (sa[2:1] == 2'd1 ? m2s_data : sa[2:1] == 2'd2 ? s_rdio : 8'h00)
                   : 8'hFF;
 wire s_romread = srw && (s_rom || s_bank);
@@ -452,7 +452,7 @@ always_comb begin
     t65_0_i.res_n  = ~snd_rst;
     t65_0_i.enable = s_en;
     t65_0_i.rdy    = 1'b1;
-    t65_0_i.irq_n  = ~(timed_int || !jt51_0_o.irq_n);
+    t65_0_i.irq_n  = ~(timed_int || !ym2151_0_o.irq_n);
     t65_0_i.nmi_n  = ~m2s_ready;
     t65_0_i.di     = s_di;
 end
@@ -518,22 +518,23 @@ end
 /////////////////////////////  Sound chips and mixer  /////////////////////////////
 
 always_comb begin
-    jt51_0_i        = '0;
-    jt51_0_i.rst    = snd_rst | ~wrio[0];
-    jt51_0_i.cen    = ce_358;
-    jt51_0_i.cen_p1 = ce_179;
-    jt51_0_i.cs_n   = ~ym_wr;
-    jt51_0_i.wr_n   = ~ym_wr;
-    jt51_0_i.a0     = sa[0];
-    jt51_0_i.din    = t65_0_o.dout;
+    ym2151_0_i        = '0;
+    ym2151_0_i.rst    = reset;
+    ym2151_0_i.ce     = ce_358;
+    ym2151_0_i.cs_n   = ~ym_wr;
+    ym2151_0_i.we_n   = ~ym_wr;
+    ym2151_0_i.rd_n   = 1'b1;
+    ym2151_0_i.a0     = sa[0];
+    ym2151_0_i.din    = t65_0_o.dout;
+    ym2151_0_i.ic_n   = wrio[0];         // /IC (YM2151 reset, low = reset): writes ignored while low
 end
 
 // YM2151 0.60 x (mix[3:1] / 7) on each JSA output, routed 1.0 to the opposite speaker: 0.6 / 7 x 4096 = 351 per step;
 // / 4096 toward zero. The gain is 3 bits and the coefficient constant: shifted adds (no multiplier).
 logic signed [31:0] ym_l, ym_r;
 always_ff @(posedge clk) begin
-    ym_l    <= k351(gain3(jt51_0_o.right, mix[3:1]));
-    ym_r    <= k351(gain3(jt51_0_o.left,  mix[3:1]));
+    ym_l    <= k351(gain3(ym2151_0_o.right, mix[3:1]));
+    ym_r    <= k351(gain3(ym2151_0_o.left,  mix[3:1]));
     audio_l <= sat16(div4k(ym_l));
     audio_r <= sat16(div4k(ym_r));
 end
@@ -728,7 +729,7 @@ end
 
 /* verilator lint_off UNUSED */
 wire unused = ^{game_cfg, in_ports, m68k_0_o, pr_o, mw1[15:4], mw2[6:3], mw3[6:4], ve_o, t65_0_o.sync,
-                jt51_0_o.ct1, jt51_0_o.ct2, mix, wrio[5:1], slapstic_2_o};
+                ym2151_0_o.ct1, ym2151_0_o.ct2, mix, wrio[5:1], slapstic_2_o};
 /* verilator lint_on UNUSED */
 
 endmodule

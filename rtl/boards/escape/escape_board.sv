@@ -14,7 +14,7 @@
 //  at 360011 does nothing (eprom_latch_w acts only with the extra CPU): intensity 0, video on.
 //  Pools used:
 //    m68k_0 / m68k_1  main / extra 68000 (68010 build / 68000 build); autovectored: IRQ4 VBLANK (both), IRQ6 JSA (main)
-//    t65_0, jt51_0, tms5220rsws_0, adc_0     JSA I sound board, ADC0809 (sticks)
+//    t65_0, ym2151_0, tms5220rsws_0, adc_0     JSA I sound board, ADC0809 (sticks)
 //    oki_0                                   JSA II OKI M6295 (klaxp, guts; ROM through the dispatcher)
 //    ROM cache        banks 0 / 1 main hi / lo, 3 / 4 extra hi / lo (its 060000-07FFFF window = main ROM), 2 6502;
 //                     one board arbiter (main, extra, sound)
@@ -64,8 +64,8 @@ module escape_board
 
     output chip_pool_pkg::t65_i_t          t65_0_i,
     input  chip_pool_pkg::t65_o_t          t65_0_o,
-    output chip_pool_pkg::jt51_i_t         jt51_0_i,
-    input  chip_pool_pkg::jt51_o_t         jt51_0_o,
+    output chip_pool_pkg::ym2151_i_t         ym2151_0_i,
+    input  chip_pool_pkg::ym2151_o_t         ym2151_0_o,
     output chip_pool_pkg::tms5220rsws_i_t  tms5220rsws_0_i,
     input  chip_pool_pkg::tms5220rsws_o_t  tms5220rsws_0_o,
     output chip_pool_pkg::adc0808_i_t      adc_0_i,
@@ -535,7 +535,7 @@ logic        s_ev_irq_ack;
 // RDIO: 7 self test (always 0: the test line is inverted twice on this board), 6 command pending (active low), 5 response
 // full, 4 TMS ready (JSA II: unused, 0), 2:0 coins
 wire [7:0] s_rdio = {1'b0, ~m2s_ready, s2m_ready, !jsa2 && !tms5220rsws_0_o.ready_n, 1'b0, in_ports[26:24]};
-wire [7:0] s_io_d = s_ym ? jt51_0_o.dout
+wire [7:0] s_io_d = s_ym ? ym2151_0_o.dout
                   : s_io0 ? (sa[2:1] == 2'd1 ? m2s_data : sa[2:1] == 2'd2 ? s_rdio : (sa[2:1] == 2'd0 && jsa2) ? oki_0_o.dout : 8'h00)
                   : 8'hFF;
 wire s_romread = srw && (s_rom || s_bank);
@@ -620,7 +620,7 @@ always_comb begin
     t65_0_i.res_n  = ~snd_rst;
     t65_0_i.enable = s_en;
     t65_0_i.rdy    = 1'b1;
-    t65_0_i.irq_n  = ~(timed_int || !jt51_0_o.irq_n);
+    t65_0_i.irq_n  = ~(timed_int || !ym2151_0_o.irq_n);
     t65_0_i.nmi_n  = ~m2s_ready;
     t65_0_i.di     = s_di;
 end
@@ -690,14 +690,15 @@ end
 /////////////////////////////  Sound chips and mixer  /////////////////////////////
 
 always_comb begin
-    jt51_0_i        = '0;
-    jt51_0_i.rst    = snd_rst | ~wrio[0];
-    jt51_0_i.cen    = ce_358;
-    jt51_0_i.cen_p1 = ce_179;
-    jt51_0_i.cs_n   = ~ym_wr;
-    jt51_0_i.wr_n   = ~ym_wr;
-    jt51_0_i.a0     = sa[0];
-    jt51_0_i.din    = t65_0_o.dout;
+    ym2151_0_i        = '0;
+    ym2151_0_i.rst    = reset;
+    ym2151_0_i.ce     = ce_358;
+    ym2151_0_i.cs_n   = ~ym_wr;
+    ym2151_0_i.we_n   = ~ym_wr;
+    ym2151_0_i.rd_n   = 1'b1;
+    ym2151_0_i.a0     = sa[0];
+    ym2151_0_i.din    = t65_0_o.dout;
+    ym2151_0_i.ic_n   = wrio[0];         // /IC (YM2151 reset, low = reset): writes ignored while low
 
     tms5220rsws_0_i       = '0;
     tms5220rsws_0_i.reset = snd_rst | jsa2;
@@ -723,8 +724,8 @@ end
 // The gains are 1-3 bits and the coefficients constant, so every product is a few shifted adds (no multiplier).
 logic signed [31:0] ym_m, tm_m;
 always_ff @(posedge clk) begin
-    ym_m <= kym(ymsum(jt51_0_o.left, jt51_0_o.right, mix[3:1]), jsa2);
-    tm_m <= !jt51_0_o.ct1 ? 32'sd0
+    ym_m <= kym(ymsum(ym2151_0_o.left, ym2151_0_o.right, mix[3:1]), jsa2);
+    tm_m <= !ym2151_0_o.ct1 ? 32'sd0
           : jsa2 ? koki(oki_0_o.sample, mix[0])
           : ktms(tms5220rsws_0_o.audio, mix[7:6]);
     audio_l <= sat16((ym_m + tm_m) >>> 12);
@@ -994,7 +995,7 @@ always_comb begin
 end
 
 /* verilator lint_off UNUSED */
-wire unused = ^{game_cfg, in_ports, m68k_0_o, m68k_1_o, t65_0_o.sync, jt51_0_o.ct2, tms5220rsws_0_o.d_out,
+wire unused = ^{game_cfg, in_ports, m68k_0_o, m68k_1_o, t65_0_o.sync, ym2151_0_o.ct2, tms5220rsws_0_o.d_out,
                 tms5220rsws_0_o.int_n, adc_0_o.eoc_ff, pr_o, mix[5:4], mix[0], wrio[5:3], m_ev_ch,
                 mw2[15:7], mw0[15:10], ve_o, oki_0_o.idle, oki_0_o.rom_addr, oki_0_o.rom_rd, oki_0_o.sample_ce};
 /* verilator lint_on UNUSED */

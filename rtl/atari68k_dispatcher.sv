@@ -77,16 +77,16 @@ wire is_b  = variant == 8'd8;
 //   slot            Gauntlet board            Escape board                    Food Fight board
 //   m68k_0          68010 main                68000 main (68010 build)        68000 main (68010 build)
 //                   (Klax board: m68k_0 68000 main (68010 build), oki_0 OKI M6295 on the 68000 bus; nothing else)
-//                   (System 1 board: m68k_0 68010 main, t65_0 6502, jt51_0, pokey_0, tms5220rsws_0 + via6522_0
+//                   (System 1 board: m68k_0 68010 main, t65_0 6502, ym2151_0, pokey_0, tms5220rsws_0 + via6522_0
 //                    (speech board), adc_0, slapstic_2 / slapstic_4..8)
-//                   (Vindicators board: m68k_0 68010 main, t65_0 6502, jt51_0, pokey_0 (JSA I with POKEY))
-//                   (Bad Lands board: m68k_0 68000 main (68010 build), t65_0 6502, jt51_0)
-//                   (Blasteroids board: m68k_0 68000 main (68010 build), t65_0 + jt51_0 JSA I 6502 + YM2151)
-//                   (Skull & Crossbones board: m68k_0 68000 main (68010 build), t65_0 + jt51_0 + oki_0 JSA II)
-//                   (Xybots board: m68k_0 68000 main (68010 build), t65_0 + jt51_0 (JSA I, no POKEY / TMS), slapstic_2)
+//                   (Vindicators board: m68k_0 68010 main, t65_0 6502, ym2151_0, pokey_0 (JSA I with POKEY))
+//                   (Bad Lands board: m68k_0 68000 main (68010 build), t65_0 6502, ym2151_0)
+//                   (Blasteroids board: m68k_0 68000 main (68010 build), t65_0 + ym2151_0 JSA I 6502 + YM2151)
+//                   (Skull & Crossbones board: m68k_0 68000 main (68010 build), t65_0 + ym2151_0 + oki_0 JSA II)
+//                   (Xybots board: m68k_0 68000 main (68010 build), t65_0 + ym2151_0 (JSA I, no POKEY / TMS), slapstic_2)
 //   m68k_1          -                         68000 extra (eprom, eprom2)     -                 (68000 build)
 //   t65_0           6502 sound                JSA I / II 6502                 -
-//   jt51_0          YM2151                    JSA YM2151                      -
+//   ym2151_0          YM2151                    JSA YM2151                      -
 //   pokey_0         POKEY                     -                               POKEY 1
 //   pokey_1         -                         -                               POKEY 2
 //   pokey_2         -                         -                               POKEY 3
@@ -114,9 +114,9 @@ chip_pool_pkg::t65_i_t          t65_0_i,  g_t65_0_i,  e_t65_0_i,  s_t65_0_i,  a_
 chip_pool_pkg::t65_i_t          v_t65_0_i;
 chip_pool_pkg::t65_o_t          t65_0_o,  t65_0_core;
 logic                           t65_0_sync;
-chip_pool_pkg::jt51_i_t         jt51_0_i, g_jt51_0_i, e_jt51_0_i, s_jt51_0_i, a_jt51_0_i, c_jt51_0_i, x_jt51_0_i, jt51_idle;
-chip_pool_pkg::jt51_i_t         v_jt51_0_i;
-chip_pool_pkg::jt51_o_t         jt51_0_o;
+chip_pool_pkg::ym2151_i_t         ym2151_0_i, g_ym2151_0_i, e_ym2151_0_i, s_ym2151_0_i, a_ym2151_0_i, c_ym2151_0_i, x_ym2151_0_i, ym2151_idle;
+chip_pool_pkg::ym2151_i_t         v_ym2151_0_i;
+chip_pool_pkg::ym2151_o_t         ym2151_0_o;
 chip_pool_pkg::pokey_i_t        pokey_0_i, pokey_1_i, pokey_2_i, g_pokey_0_i, f_pokey_0_i, f_pokey_1_i, f_pokey_2_i, s_pokey_0_i,
                                 pokey_idle;
 chip_pool_pkg::pokey_i_t        v_pokey_0_i;
@@ -138,7 +138,7 @@ chip_pool_pkg::via6522_o_t      via6522_0_o;
 chip_pool_pkg::m68k_i_t         b_m68k_0_i;
 logic                           b_m68k_0_cen_p, b_m68k_0_cen_n;
 chip_pool_pkg::t65_i_t          b_t65_0_i;
-chip_pool_pkg::jt51_i_t         b_jt51_0_i;
+chip_pool_pkg::ym2151_i_t         b_ym2151_0_i;
 
 always_comb begin
     m68k_idle             = '0;          // reset_n + halt_n 0 hold the CPU in reset (68000 / 68010: external reset =
@@ -157,10 +157,12 @@ always_comb begin
     t65_idle.irq_n        = 1'b1;
     t65_idle.nmi_n        = 1'b1;
     t65_idle.rdy          = 1'b1;
-    jt51_idle             = '0;
-    jt51_idle.rst         = 1'b1;
-    jt51_idle.cs_n        = 1'b1;
-    jt51_idle.wr_n        = 1'b1;
+    ym2151_idle           = '0;
+    ym2151_idle.rst       = 1'b1;
+    ym2151_idle.cs_n      = 1'b1;
+    ym2151_idle.we_n      = 1'b1;
+    ym2151_idle.rd_n      = 1'b1;
+    ym2151_idle.ic_n      = 1'b1;
     pokey_idle            = '0;
     tms5220rsws_idle      = '0;
     tms5220rsws_idle.reset = 1'b1;
@@ -191,8 +193,8 @@ assign m68k_1_cen_p    = is_e ? e_m68k_1_cen_p : 1'b0;
 assign m68k_1_cen_n    = is_e ? e_m68k_1_cen_n : 1'b0;
 assign t65_0_i         = is_g ? g_t65_0_i : is_e ? e_t65_0_i : is_s ? s_t65_0_i : is_a ? a_t65_0_i : is_c ? c_t65_0_i : is_x ? x_t65_0_i
                        : is_b ? b_t65_0_i : is_v ? v_t65_0_i : t65_idle;
-assign jt51_0_i        = is_g ? g_jt51_0_i : is_e ? e_jt51_0_i : is_s ? s_jt51_0_i : is_a ? a_jt51_0_i : is_c ? c_jt51_0_i
-                       : is_x ? x_jt51_0_i : is_b ? b_jt51_0_i : is_v ? v_jt51_0_i : jt51_idle;
+assign ym2151_0_i        = is_g ? g_ym2151_0_i : is_e ? e_ym2151_0_i : is_s ? s_ym2151_0_i : is_a ? a_ym2151_0_i : is_c ? c_ym2151_0_i
+                       : is_x ? x_ym2151_0_i : is_b ? b_ym2151_0_i : is_v ? v_ym2151_0_i : ym2151_idle;
 assign pokey_0_i       = is_g ? g_pokey_0_i : is_f ? f_pokey_0_i : is_s ? s_pokey_0_i : is_v ? v_pokey_0_i : pokey_idle;
 assign pokey_1_i       = is_f ? f_pokey_1_i : pokey_idle;
 assign pokey_2_i       = is_f ? f_pokey_2_i : pokey_idle;
@@ -229,13 +231,7 @@ assign t65_0_o.dout = t65_0_core.dout;
 assign t65_0_o.rw   = t65_0_core.rw;
 assign t65_0_o.sync = t65_0_sync;
 
-jt51 jt51_0
-(
-    .rst(jt51_0_i.rst), .clk(clk), .cen(jt51_0_i.cen), .cen_p1(jt51_0_i.cen_p1),
-    .cs_n(jt51_0_i.cs_n), .wr_n(jt51_0_i.wr_n), .a0(jt51_0_i.a0), .din(jt51_0_i.din),
-    .dout(jt51_0_o.dout), .ct1(jt51_0_o.ct1), .ct2(jt51_0_o.ct2), .irq_n(jt51_0_o.irq_n), .sample(),
-    .left(jt51_0_o.left), .right(jt51_0_o.right), .xleft(), .xright()
-);
+ym2151sv_fleet ym2151_0 (.clk(clk), .i(ym2151_0_i), .o(ym2151_0_o));
 
 chip_pool_pkg::pokey_i_t [2:0] pokey_i;
 chip_pool_pkg::pokey_o_t [2:0] pokey_o;
@@ -836,7 +832,7 @@ gauntlet_board gauntlet
     .tk_dsc_en(g_tk_dsc_en), .tk_dsc_base(g_tk_dsc_base),
     .ve_i(g_ve_i), .ve_o(ve_o), .ve_al_rb(ve_al_rb),
     .t65_0_i(g_t65_0_i), .t65_0_o(t65_0_o),
-    .jt51_0_i(g_jt51_0_i), .jt51_0_o(jt51_0_o),
+    .ym2151_0_i(g_ym2151_0_i), .ym2151_0_o(ym2151_0_o),
     .pokey_0_i(g_pokey_0_i), .pokey_0_o(pokey_0_o),
     .tms5220rsws_0_i(g_tms5220rsws_0_i), .tms5220rsws_0_o(tms5220rsws_0_o),
     .slapstic_0_i(g_slapstic_0_i), .slapstic_0_o(slapstic_0_o),
@@ -873,7 +869,7 @@ escape_board escape
     .tk_dsc_en(e_tk_dsc_en), .tk_dsc_base(e_tk_dsc_base),
     .ve_i(e_ve_i), .ve_o(ve_o), .ve_al_rb(ve_al_rb), .ve_st_d(ve_st_d),
     .t65_0_i(e_t65_0_i), .t65_0_o(t65_0_o),
-    .jt51_0_i(e_jt51_0_i), .jt51_0_o(jt51_0_o),
+    .ym2151_0_i(e_ym2151_0_i), .ym2151_0_o(ym2151_0_o),
     .tms5220rsws_0_i(e_tms5220rsws_0_i), .tms5220rsws_0_o(tms5220rsws_0_o),
     .adc_0_i(e_adc_0_i), .adc_0_o(adc_0_o),
     .oki_0_i(e_oki_0_i), .oki_0_o(oki_0_o),
@@ -961,7 +957,7 @@ sys1_board sys1
     .tk_dsc_en(s_tk_dsc_en), .tk_dsc_base(s_tk_dsc_base),
     .ve_i(s_ve_i), .ve_o(ve_o), .ve_al_rb(ve_al_rb),
     .t65_0_i(s_t65_0_i), .t65_0_o(t65_0_o),
-    .jt51_0_i(s_jt51_0_i), .jt51_0_o(jt51_0_o),
+    .ym2151_0_i(s_ym2151_0_i), .ym2151_0_o(ym2151_0_o),
     .pokey_0_i(s_pokey_0_i), .pokey_0_o(pokey_0_o),
     .tms5220rsws_0_i(s_tms5220rsws_0_i), .tms5220rsws_0_o(tms5220rsws_0_o),
     .via6522_0_i(s_via6522_0_i), .via6522_0_o(via6522_0_o),
@@ -999,7 +995,7 @@ blstroid_board blstroid
     .tk_dsc_en(a_tk_dsc_en), .tk_dsc_base(a_tk_dsc_base),
     .ve_i(a_ve_i), .ve_o(ve_o),
     .t65_0_i(a_t65_0_i), .t65_0_o(t65_0_o),
-    .jt51_0_i(a_jt51_0_i), .jt51_0_o(jt51_0_o),
+    .ym2151_0_i(a_ym2151_0_i), .ym2151_0_o(ym2151_0_o),
     .pr_i(a_pr_i), .pr_o(pool_o),
     .crt_flip(crt_flip), .h_adj(h_adj), .v_adj(v_adj),
     .video_r(a_r), .video_g(a_g), .video_b(a_b),
@@ -1027,7 +1023,7 @@ skullxbo_board skullxbo
     .tk_dsc_en(c_tk_dsc_en), .tk_dsc_base(c_tk_dsc_base),
     .ve_i(c_ve_i), .ve_o(ve_o), .ve_al_rb(ve_al_rb),
     .t65_0_i(c_t65_0_i), .t65_0_o(t65_0_o),
-    .jt51_0_i(c_jt51_0_i), .jt51_0_o(jt51_0_o),
+    .ym2151_0_i(c_ym2151_0_i), .ym2151_0_o(ym2151_0_o),
     .oki_0_i(c_oki_0_i), .oki_0_o(oki_0_o),
     .pr_i(c_pr_i), .pr_o(pool_o),
     .crt_flip(crt_flip), .h_adj(h_adj), .v_adj(v_adj),
@@ -1056,7 +1052,7 @@ xybots_board xybots
     .tk_dsc_en(x_tk_dsc_en), .tk_dsc_base(x_tk_dsc_base),
     .ve_i(x_ve_i), .ve_o(ve_o), .ve_al_rb(ve_al_rb),
     .t65_0_i(x_t65_0_i), .t65_0_o(t65_0_o),
-    .jt51_0_i(x_jt51_0_i), .jt51_0_o(jt51_0_o),
+    .ym2151_0_i(x_ym2151_0_i), .ym2151_0_o(ym2151_0_o),
     .slapstic_2_i(x_slapstic_2_i), .slapstic_2_o(slapstic_2_o),
     .pr_i(x_pr_i), .pr_o(pool_o),
     .crt_flip(crt_flip), .h_adj(h_adj), .v_adj(v_adj),
@@ -1085,7 +1081,7 @@ badlands_board badlands
     .tk_dsc_en(b_tk_dsc_en), .tk_dsc_base(b_tk_dsc_base),
     .ve_i(b_ve_i), .ve_o(ve_o),
     .t65_0_i(b_t65_0_i), .t65_0_o(t65_0_o),
-    .jt51_0_i(b_jt51_0_i), .jt51_0_o(jt51_0_o),
+    .ym2151_0_i(b_ym2151_0_i), .ym2151_0_o(ym2151_0_o),
     .pr_i(b_pr_i), .pr_o(pool_o),
     .crt_flip(crt_flip), .h_adj(h_adj), .v_adj(v_adj),
     .video_r(b_r), .video_g(b_g), .video_b(b_b),
@@ -1113,7 +1109,7 @@ vindictr_board vindictr
     .tk_dsc_en(v_tk_dsc_en), .tk_dsc_base(v_tk_dsc_base),
     .ve_i(v_ve_i), .ve_o(ve_o), .ve_al_rb(ve_al_rb), .ve_st_d(ve_st_d),
     .t65_0_i(v_t65_0_i), .t65_0_o(t65_0_o),
-    .jt51_0_i(v_jt51_0_i), .jt51_0_o(jt51_0_o),
+    .ym2151_0_i(v_ym2151_0_i), .ym2151_0_o(ym2151_0_o),
     .pokey_0_i(v_pokey_0_i), .pokey_0_o(pokey_0_o),
     .pr_i(v_pr_i), .pr_o(pool_o),
     .crt_flip(crt_flip), .h_adj(h_adj), .v_adj(v_adj),
@@ -1124,7 +1120,7 @@ vindictr_board vindictr
 );
 
 /* verilator lint_off UNUSED */
-wire unused_pool = ^{stick, analog, t65_0_o, jt51_0_o, pokey_0_o, pokey_1_o, pokey_2_o, tms5220rsws_0_o,
+wire unused_pool = ^{stick, analog, t65_0_o, ym2151_0_o, pokey_0_o, pokey_1_o, pokey_2_o, tms5220rsws_0_o,
                      slapstic_0_o, slapstic_1_o, slapstic_2_o, slapstic_3_o, slapstic_4_o, slapstic_5_o, slapstic_6_o,
                      slapstic_7_o, slapstic_8_o, via6522_0_o, pool_o, core_byte, game_flags2, game_cfg, tc_hs_d};
 /* verilator lint_on UNUSED */

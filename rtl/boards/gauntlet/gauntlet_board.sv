@@ -14,7 +14,7 @@
 //  Pools used:
 //    m68k_0           68010 main, autovectored interrupts (VPA on IACK): IRQ4 VBLANK, IRQ6 sound response
 //    t65_0            6502 sound CPU; its enable is held back until the cycle's data is ready (ROM cache misses)
-//    jt51_0, pokey_0, tms5220rsws_0, slapstic_0..3
+//    ym2151_0, pokey_0, tms5220rsws_0, slapstic_0..3
 //    ROM cache        68010 program (banks 0 / 1 = maincpu_hi / _lo), 6502 program (bank 2 = snd); one board
 //                     arbiter in front of it (68010 first)
 //    gfx window       alpha chars at window 0x0000 (index-0 packed chars first)
@@ -57,8 +57,8 @@ module gauntlet_board
 
     output chip_pool_pkg::t65_i_t          t65_0_i,
     input  chip_pool_pkg::t65_o_t          t65_0_o,
-    output chip_pool_pkg::jt51_i_t         jt51_0_i,
-    input  chip_pool_pkg::jt51_o_t         jt51_0_o,
+    output chip_pool_pkg::ym2151_i_t         ym2151_0_i,
+    input  chip_pool_pkg::ym2151_o_t         ym2151_0_o,
     output chip_pool_pkg::pokey_i_t        pokey_0_i,
     input  chip_pool_pkg::pokey_o_t        pokey_0_o,
     output chip_pool_pkg::tms5220rsws_i_t  tms5220rsws_0_i,
@@ -365,7 +365,7 @@ logic  [7:0] ev_s_main_d;
 wire [7:0] s_status = {snd_pend, main_pend, tms5220rsws_0_o.ready_n, in_ports[35], 4'd0};   // 1030
 wire [7:0] s_io_d   = s_io1 ? (sa[5:4] == 2'd1 ? snd_latch : sa[5:4] == 2'd2 ? in_ports[47:40]
                                 : sa[5:4] == 2'd3 ? s_status : 8'hFF)
-                            : (sa[5:4] == 2'd0 ? pokey_0_o.dout : sa[5:4] == 2'd1 ? jt51_0_o.dout : 8'hFF);
+                            : (sa[5:4] == 2'd0 ? pokey_0_o.dout : sa[5:4] == 2'd1 ? ym2151_0_o.dout : 8'hFF);
 
 always_ff @(posedge clk) begin
     s_en         <= 1'b0;
@@ -496,14 +496,15 @@ end
 /////////////////////////////  Sound chips and mixer  /////////////////////////////
 
 always_comb begin
-    jt51_0_i        = '0;
-    jt51_0_i.rst    = snd_rst | ~soundctl[0];                // Q0: music reset, low = reset
-    jt51_0_i.cen    = ce_358;
-    jt51_0_i.cen_p1 = ce_179;
-    jt51_0_i.cs_n   = ~ym_wr;
-    jt51_0_i.wr_n   = ~ym_wr;
-    jt51_0_i.a0     = sa[0];
-    jt51_0_i.din    = t65_0_o.dout;
+    ym2151_0_i        = '0;
+    ym2151_0_i.rst    = reset;
+    ym2151_0_i.ce     = ce_358;
+    ym2151_0_i.cs_n   = ~ym_wr;
+    ym2151_0_i.we_n   = ~ym_wr;
+    ym2151_0_i.rd_n   = 1'b1;
+    ym2151_0_i.a0     = sa[0];
+    ym2151_0_i.din    = t65_0_o.dout;
+    ym2151_0_i.ic_n   = soundctl[0];     // /IC (YM2151 reset, low = reset): writes ignored while low
 
     pokey_0_i         = '0;
     pokey_0_i.reset_n = ~snd_rst;
@@ -526,8 +527,8 @@ end
 wire [5:0]  pk_sum = {2'd0, pokey_0_o.ch0} + {2'd0, pokey_0_o.ch1} + {2'd0, pokey_0_o.ch2} + {2'd0, pokey_0_o.ch3};
 logic signed [31:0] mix_l, mix_r, ym_l, ym_r, pk_m, tm_m;
 always_ff @(posedge clk) begin
-    ym_l <= k281(gain3(jt51_0_o.left,  mixer[2:0]));
-    ym_r <= k281(gain3(jt51_0_o.right, mixer[2:0]));
+    ym_l <= k281(gain3(ym2151_0_o.left,  mixer[2:0]));
+    ym_r <= k281(gain3(ym2151_0_o.right, mixer[2:0]));
     pk_m <= kpk(pk_sum, mixer[4:3]);
     tm_m <= k468(gain3(tms5220rsws_0_o.audio, mixer[7:5]));
     mix_l <= (ym_l + tm_m) >>> 12;
@@ -750,7 +751,7 @@ end
 
 /* verilator lint_off UNUSED */
 wire unused = ^{game_cfg, in_ports, xscroll, yscroll, m68k_0_o, mw3[15:10], ve_o, t65_0_o.sync,
-                jt51_0_o.irq_n, pokey_0_o.pot_count, tms5220rsws_0_o.d_out, tms5220rsws_0_o.int_n, pr_o,
+                ym2151_0_o.irq_n, pokey_0_o.pot_count, tms5220rsws_0_o.d_out, tms5220rsws_0_o.int_n, pr_o,
                 slapstic_0_o, slapstic_1_o, slapstic_2_o, slapstic_3_o};
 /* verilator lint_on UNUSED */
 

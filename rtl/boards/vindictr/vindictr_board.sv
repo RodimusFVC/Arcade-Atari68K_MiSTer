@@ -16,7 +16,7 @@
 //  (linked, 8-line SLIP bands), alpha 64 x 32; palette 2048 x {intensity 4, R 4, G 4, B 4} with 8 intensity steps.
 //  Pools used:
 //    m68k_0           68010 main; autovector IRQ4 / IRQ6
-//    t65_0, jt51_0, pokey_0   JSA I sound board
+//    t65_0, ym2151_0, pokey_0   JSA I sound board
 //    ROM cache        banks 0 / 1 main hi / lo (program word cache misses), 2 6502; one board arbiter (main first)
 //    gfx window       alpha chars at window 0x0000
 //    tile cache       playfield + MO tiles ("obj" role = the sprites_pf region, 4 planes a quarter region apart)
@@ -63,8 +63,8 @@ module vindictr_board
 
     output chip_pool_pkg::t65_i_t          t65_0_i,
     input  chip_pool_pkg::t65_o_t          t65_0_o,
-    output chip_pool_pkg::jt51_i_t         jt51_0_i,
-    input  chip_pool_pkg::jt51_o_t         jt51_0_o,
+    output chip_pool_pkg::ym2151_i_t         ym2151_0_i,
+    input  chip_pool_pkg::ym2151_o_t         ym2151_0_o,
     output chip_pool_pkg::pokey_i_t        pokey_0_i,
     input  chip_pool_pkg::pokey_o_t        pokey_0_o,
 
@@ -461,7 +461,7 @@ logic        s_ev_irq_ack;
 // RDIO: 7 self test (0: the test line is inverted twice), 6 command pending (active low), 5 response full, 4 TMS ready
 // (not fitted: 0), 3 unused (0), 2:0 coins
 wire [7:0] s_rdio = {1'b0, ~m2s_ready, s2m_ready, 2'b00, in_ports[26:24]};
-wire [7:0] s_io_d = s_ym ? jt51_0_o.dout
+wire [7:0] s_io_d = s_ym ? ym2151_0_o.dout
                   : s_io0 ? (sa[2:1] == 2'd1 ? m2s_data : sa[2:1] == 2'd2 ? s_rdio : 8'h00)
                   : s_pk ? pokey_0_o.dout
                   : 8'hFF;
@@ -543,7 +543,7 @@ always_comb begin
     t65_0_i.res_n  = ~snd_rst;
     t65_0_i.enable = s_en;
     t65_0_i.rdy    = 1'b1;
-    t65_0_i.irq_n  = ~(timed_int || !jt51_0_o.irq_n);
+    t65_0_i.irq_n  = ~(timed_int || !ym2151_0_o.irq_n);
     t65_0_i.nmi_n  = ~m2s_ready;
     t65_0_i.di     = s_di;
 end
@@ -578,14 +578,15 @@ end
 /////////////////////////////  Sound chips and mixer  /////////////////////////////
 
 always_comb begin
-    jt51_0_i        = '0;
-    jt51_0_i.rst    = snd_rst | ~wrio[0];
-    jt51_0_i.cen    = ce_358;
-    jt51_0_i.cen_p1 = ce_179;
-    jt51_0_i.cs_n   = ~ym_wr;
-    jt51_0_i.wr_n   = ~ym_wr;
-    jt51_0_i.a0     = sa[0];
-    jt51_0_i.din    = t65_0_o.dout;
+    ym2151_0_i        = '0;
+    ym2151_0_i.rst    = reset;
+    ym2151_0_i.ce     = ce_358;
+    ym2151_0_i.cs_n   = ~ym_wr;
+    ym2151_0_i.we_n   = ~ym_wr;
+    ym2151_0_i.rd_n   = 1'b1;
+    ym2151_0_i.a0     = sa[0];
+    ym2151_0_i.din    = t65_0_o.dout;
+    ym2151_0_i.ic_n   = wrio[0];         // /IC (YM2151 reset, low = reset): writes ignored while low
 
     pokey_0_i         = '0;
     pokey_0_i.reset_n = ~cpu_rst;
@@ -601,9 +602,9 @@ end
 wire  [5:0] pk_sum = {2'd0, pokey_0_o.ch0} + {2'd0, pokey_0_o.ch1} + {2'd0, pokey_0_o.ch2} + {2'd0, pokey_0_o.ch3};
 logic signed [31:0] ym_l, ym_r, pk_m;
 always_ff @(posedge clk) begin
-    ym_l <= k351(gain3(jt51_0_o.left,  mix[3:1]));
-    ym_r <= k351(gain3(jt51_0_o.right, mix[3:1]));
-    pk_m <= jt51_0_o.ct1 ? kpk(pklin(pk_sum), mix[5:4]) : 32'sd0;
+    ym_l <= k351(gain3(ym2151_0_o.left,  mix[3:1]));
+    ym_r <= k351(gain3(ym2151_0_o.right, mix[3:1]));
+    pk_m <= ym2151_0_o.ct1 ? kpk(pklin(pk_sum), mix[5:4]) : 32'sd0;
     audio_l <= sat16((ym_l + pk_m) >>> 12);
     audio_r <= sat16((ym_r + pk_m) >>> 12);
 end
@@ -829,7 +830,7 @@ always_comb begin
 end
 
 /* verilator lint_off UNUSED */
-wire unused = ^{game_cfg, in_ports, m68k_0_o, t65_0_o.sync, jt51_0_o.ct2, pokey_0_o.pot_count, pr_o, mix[7:6],
+wire unused = ^{game_cfg, in_ports, m68k_0_o, t65_0_o.sync, ym2151_0_o.ct2, pokey_0_o.pot_count, pr_o, mix[7:6],
                 mix[0], wrio[5:1], mw0[15], mw1[15:7], mw2[15:7], mw3[15:10], ve_o, wd[15:12]};
 /* verilator lint_on UNUSED */
 
