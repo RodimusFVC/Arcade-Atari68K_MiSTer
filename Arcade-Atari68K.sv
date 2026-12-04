@@ -48,6 +48,7 @@ wire  [7:0] ioctl_dout;
 wire [15:0] joystick_0, joystick_1, joystick_2, joystick_3;
 wire [15:0] joystick_r_analog_0, joystick_r_analog_1;
 wire [15:0] joystick_l_analog_0, joystick_l_analog_1;
+wire  [7:0] joystick_rt_analog_0;
 wire [24:0] ps2_mouse;
 wire [21:0] gamma_bus;
 wire        direct_video;
@@ -203,6 +204,7 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 	.joystick_r_analog_1(joystick_r_analog_1),
 	.joystick_l_analog_0(joystick_l_analog_0),
 	.joystick_l_analog_1(joystick_l_analog_1),
+	.joystick_rt_analog_0(joystick_rt_analog_0),
 	.ps2_key(ps2_key),
 	.paddle_0(paddle_0),
 	.spinner_0(spinner_0),
@@ -336,7 +338,8 @@ ctl_ad_stick ad1y(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .tick(an_tick
 ctl_ad_stick ad1x(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .tick(an_tick), .rest(8'h80), .lo(8'h10), .hi(8'hF0),
                   .keyd(8'd10), .stick(8'd0 - joystick_l_analog_0[7:0]), .inc(dir1[1]), .dec(dir1[0]), .val(ad_p1x));
 // 4 = Road Blasters: IN0 steering (IPT_AD_STICK_X 0x00-0x7F single scale, reversed: rest 0x40, right = 0x00), IN1
-// pedal (IPT_PEDAL 0x00-0xFF: left stick up, D-pad up or button 1, named "Gas" in the MRA).
+// pedal (IPT_PEDAL 0x00-0xFF: right analog trigger, left stick up, D-pad up or button 1, named "Gas" in the MRA;
+// the larger analog level wins, a held button overrides). No brake on this board.
 // OSD Steering Control: Stick / Wheel = ctl_ad_stick (left stick or wheel as an absolute position, D-pad, recentres);
 // Spinner / Paddle / Mouse = ctl_paddle (paddle knob absolute, spinner and mouse X relative, stick / D-pad as a rate;
 // the yoke holds where it is left). Steering Direction flips both paths; Steering Speed scales the ctl_paddle path.
@@ -353,7 +356,7 @@ assign st_val = status[64] ? st_pd : st_ad;
 /* verilator lint_off PINCONNECTEMPTY */
 ctl_pedal #(.FULL(8'hFF), .RAMP(8'd64), .PAUSE_MODE(1)) pd1(.clk(CLK_SYS), .pause(pause_cpu), .tick(an_tick),
                  .accel_btn(dir1[3] | joystick_0[4] | kb[4]), .brake_btn(1'b0), .analog_en(1'b1), .axis(joystick_l_analog_0[15:8]),
-                 .accel(pd_acc), .brake());
+                 .trig_en(1'b1), .accel_trig(joystick_rt_analog_0), .accel(pd_acc), .brake());
 /* verilator lint_on PINCONNECTEMPTY */
 // Blasteroids (variant 9): rotation dials DIAL0 / DIAL1 (IPT_DIAL, sensitivity 60, key delta 10); P1 = mouse X +
 // spinner + left stick X + D-pad left / right, P2 = left stick X + D-pad left / right
