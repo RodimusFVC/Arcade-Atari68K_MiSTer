@@ -630,6 +630,13 @@ end
 // just came from) and the next group are filled through port B of blocks 1 / 2 / 16 while the 68010 runs (lowest
 // priority on the ROM cache).
 // A word already valid is skipped; a CPU fill of the same tag line meanwhile makes the prefetch re-read the tag.
+//
+// *** TODO / KNOWN BUG: THE PREFETCHER IS SWITCHED OFF (PREFETCH = 0) AND NEEDS FIXING. ***
+// With PREFETCH = 1 every System 1 game crashes on real hardware, differently on each run; the simulation does not
+// reproduce it and the cause has NOT been found. Off, the logic below never starts (Quartus removes it) and every
+// System 1 game, Road Blasters included, plays correctly, just without the prefetch speed-up. Do not set PREFETCH = 1
+// until the crash is understood and fixed.
+localparam bit PREFETCH = 1'b0;
 localparam [2:0] P_IDLE = 3'd0, P_RD = 3'd1, P_CK = 3'd2, P_HI = 3'd3, P_GAP = 3'd4, P_LO = 3'd5, P_WR = 3'd6,
                  P_NX = 3'd7;
 logic  [2:0] pfst = P_IDLE;
@@ -648,9 +655,7 @@ always_ff @(posedge clk) begin
         pf_go <= 1'b0;
     end
     else begin
-        // DIAG-REVERT-2026-11-25: original line below, uncomment to restore
-        // if (bst == B_ROMLO && m_ack) begin pf_go <= 1'b1; pf_go_w <= pw; end
-        // DIAG: prefetcher never started (no port-B writes into the word cache)
+        if (PREFETCH && bst == B_ROMLO && m_ack) begin pf_go <= 1'b1; pf_go_w <= pw; end   // off: see KNOWN BUG above
         case (pfst)
             P_IDLE:
                 if (pf_go) begin
