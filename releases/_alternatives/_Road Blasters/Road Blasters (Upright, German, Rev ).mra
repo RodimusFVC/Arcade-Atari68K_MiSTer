@@ -31,6 +31,18 @@
         <dip name="Service Mode" bits="6" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 00 00 00 7F 87 FF FF FF FF 00 80 80 80 80 80
+            07 06 00 00 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            04 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
+            FF FF FF FF FF 9D 00 07 04 07
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="roadblstgu.zip|roadblst.zip|atarisy1.zip">
         <part crc="7a29dc07" name="136032.107.b2"/>
@@ -120,18 +132,6 @@
         <part repeat="0x200">FF</part>
         <part crc="be879b8e" name="136048-1118.d6" offset="0x0" length="0x8000"/>
         <part repeat="0x11200">FF</part>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            05 00 00 00 7F 87 FF FF FF FF 00 80 80 80 80 80
-            07 06 00 00 00 00 00 00 11 12 17 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            04 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
-            FF FF FF FF FF 9D 00 07 04 07
-        </part>
     </rom>
 
     <!-- Index 4: NVRAM -->

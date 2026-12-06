@@ -31,6 +31,18 @@
         <dip name="Service Mode" bits="3" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            04 01 00 00 FF F7 FF FF FF FF 80 80 80 00 80 80
+            11 12 00 00 00 00 00 00 05 00 00 00 04 03 02 01
+            00 00 00 00 00 00 00 00 0D 00 00 00 0C 0B 0A 09
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 20 00 40 00 FF FF FF FF FF FF FF FF FF FF FF
+            FF 60 00 00 00 80 00
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="klaxd2.zip|klax.zip">
         <part crc="5c551e92" name="136075-2014.17y"/>
@@ -45,18 +57,6 @@
         <part crc="c0d9eb0f" name="136075-2012.12x"/>
         <part crc="6368dbaf" name="136075-2009.17u"/>
         <part crc="e83cca91" name="136075-2011.12u"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            04 01 00 00 FF F7 FF FF FF FF 80 80 80 00 80 80
-            11 12 00 00 00 00 00 00 05 00 00 00 04 03 02 01
-            00 00 00 00 00 00 00 00 0D 00 00 00 0C 0B 0A 09
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 20 00 40 00 FF FF FF FF FF FF FF FF FF FF FF
-            FF 60 00 00 00 80 00
-        </part>
     </rom>
 
     <!-- Index 4: NVRAM -->

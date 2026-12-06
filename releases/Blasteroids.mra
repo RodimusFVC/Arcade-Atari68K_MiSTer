@@ -31,6 +31,18 @@
         <dip name="Service Mode" bits="7" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            09 00 00 00 CF CF 40 FF FF FF 00 80 80 80 80 80
+            05 06 07 08 00 00 00 00 0D 0E 0F 10 00 00 00 00
+            11 12 17 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 01 20 01 FF FF FF FF 40 01 FF FF FF FF FF
+            FF FF FF 00 00 50 01
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="blstroid.zip">
         <part crc="50e0823f" name="136057-1105.5m"/>
@@ -58,18 +70,6 @@
         <part crc="f84f0b97" name="136057-1102.1m"/>
         <part crc="ae5274f0" name="136057-1103.3l"/>
         <part crc="4bb72060" name="136057-1104.3m"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            09 00 00 00 CF CF 40 FF FF FF 00 80 80 80 80 80
-            05 06 07 08 00 00 00 00 0D 0E 0F 10 00 00 00 00
-            11 12 17 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 00 01 20 01 FF FF FF FF 40 01 FF FF FF FF FF
-            FF FF FF 00 00 50 01
-        </part>
     </rom>
 
     <!-- Index 4: NVRAM -->

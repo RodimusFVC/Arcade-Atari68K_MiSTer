@@ -31,6 +31,18 @@
         <dip name="Service Mode" bits="6" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            05 00 00 00 7F 87 FF FF FF FF 00 80 80 80 80 80
+            05 06 00 00 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            03 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
+            FF FF FF FF FF 9D 00 06 03 07
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="roadrunn.zip|atarisy1.zip">
         <part crc="7a29dc07" name="136032.104.f5"/>
@@ -107,18 +119,6 @@
         <part repeat="0x200">FF</part>
         <part crc="524d65f7" name="136040-124.6d"/>
         <part repeat="0x10E00">FF</part>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            05 00 00 00 7F 87 FF FF FF FF 00 80 80 80 80 80
-            05 06 00 00 00 00 00 00 11 12 17 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            03 05 00 49 00 FF FF FF FF 8D 00 00 00 04 00 FF
-            FF FF FF FF FF 9D 00 06 03 07
-        </part>
     </rom>
 
     <!-- Index 4: NVRAM -->

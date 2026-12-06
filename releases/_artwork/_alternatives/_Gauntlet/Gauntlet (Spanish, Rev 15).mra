@@ -31,6 +31,18 @@
         <dip name="Service Mode" bits="3" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            01 00 00 00 FF FF FF FF 48 FF 80 80 80 80 00 80
+            06 05 00 00 04 03 02 01 0E 0D 00 00 0C 0B 0A 09
+            45 44 00 00 43 42 41 40 4D 4C 00 00 4B 4A 49 48
+            00 00 00 00 00 00 00 00 54 17 12 11 00 00 00 00
+            00 44 00 6C 00 FF FF FF FF 94 00 00 00 A4 00 FF
+            FF FF FF 04 00 FF FF
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="gauntlets.zip|gauntlet.zip">
         <part crc="6c276a1d" name="136037-104.6p"/>
@@ -60,18 +72,6 @@
         <part crc="2964f76f" name="74s472-136037-101.7u"/>
         <part crc="4d4fec6c" name="74s472-136037-102.5l"/>
         <part crc="6c5ccf08" name="74s287-136037-103.4r"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            01 00 00 00 FF FF FF FF 48 FF 80 80 80 80 00 80
-            06 05 00 00 04 03 02 01 0E 0D 00 00 0C 0B 0A 09
-            45 44 00 00 43 42 41 40 4D 4C 00 00 4B 4A 49 48
-            00 00 00 00 00 00 00 00 54 17 12 11 00 00 00 00
-            00 44 00 6C 00 FF FF FF FF 94 00 00 00 A4 00 FF
-            FF FF FF 04 00 FF FF
-        </part>
     </rom>
 
     <!-- Index 4: NVRAM -->

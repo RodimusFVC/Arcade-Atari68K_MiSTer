@@ -31,6 +31,18 @@
         <dip name="Service Mode" bits="1" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            02 00 00 00 FF EF FF 40 FF FF 80 00 80 80 80 80
+            06 05 00 07 00 00 00 00 00 00 00 00 00 00 00 00
+            0E 0D 00 0F 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            02 04 01 24 01 FF FF FF FF 44 01 00 00 FF FF FF
+            FF 54 01 04 00 74 01
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="guts.zip">
         <part crc="ee965058" name="guts-alpha.bin"/>
@@ -69,18 +81,6 @@
         <part crc="7c571ee8" name="guts-pfc.bin"/>
         <part crc="979af5b2" name="guts-pfd.bin"/>
         <part crc="bf384e4d" name="guts-pfe.bin"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            02 00 00 00 FF EF FF 40 FF FF 80 00 80 80 80 80
-            06 05 00 07 00 00 00 00 00 00 00 00 00 00 00 00
-            0E 0D 00 0F 00 00 00 00 11 12 17 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            02 04 01 24 01 FF FF FF FF 44 01 00 00 FF FF FF
-            FF 54 01 04 00 74 01
-        </part>
     </rom>
 
     <!-- Index 4: NVRAM -->

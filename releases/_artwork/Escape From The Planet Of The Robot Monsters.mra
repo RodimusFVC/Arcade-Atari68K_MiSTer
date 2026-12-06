@@ -31,6 +31,18 @@
         <dip name="Service Mode" bits="1" ids="Off,On" values="1,0"/>
     </switches>
 
+    <!-- Index 1: Config -->
+    <rom index="1">
+        <part>
+            02 00 00 00 FF EF FF 40 FF FF 80 00 80 80 80 80
+            06 05 00 07 00 00 00 00 00 00 00 00 00 00 00 00
+            0E 0D 00 0F 00 00 00 00 11 12 17 00 00 00 00 00
+            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+            00 04 01 54 01 A4 01 B4 01 C4 01 00 00 FF FF FF
+            FF FF FF 04 00 FF FF
+        </part>
+    </rom>
+
     <!-- Index 0: ROM -->
     <rom index="0" md5="none" zip="eprom.zip">
         <part crc="409d818e" name="136069-1007.125d"/>
@@ -63,18 +75,6 @@
         <part crc="deff6469" name="136069-2035.10s"/>
         <part crc="5d7afca2" name="136069-2034.10u"/>
         <part crc="86e93695" name="136069-1040.7b"/>
-    </rom>
-
-    <!-- Index 1: Config -->
-    <rom index="1">
-        <part>
-            02 00 00 00 FF EF FF 40 FF FF 80 00 80 80 80 80
-            06 05 00 07 00 00 00 00 00 00 00 00 00 00 00 00
-            0E 0D 00 0F 00 00 00 00 11 12 17 00 00 00 00 00
-            00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
-            00 04 01 54 01 A4 01 B4 01 C4 01 00 00 FF FF FF
-            FF FF FF 04 00 FF FF
-        </part>
     </rom>
 
     <!-- Index 4: NVRAM -->
