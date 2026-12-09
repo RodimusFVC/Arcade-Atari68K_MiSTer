@@ -79,7 +79,12 @@ class Core(mra_lib.Core):
     BUTTONS_BY_MACHINE["badlands"] = {1: "Gas", 2: "Start / Fire"}
     SERIES_BY_PARENT = {"badlands": ("Bad Lands", "Driving")}
     BUTTONS_BY_MACHINE["xybots"] = {1: "Fire", 2: "Twist Left", 3: "Twist Right"}    # MAME names carry a "P1 " prefix
-    HISCORE_INIT_FRAME = {}
+    # Food Fight keeps its scores in work RAM, not in the X2212 (owner HW test 2026-12-09: scores lost on reload), so its
+    # save file = the X2212 image (256 bytes) + the hiscore.dat ranges (owner rule: "save both"; top level splits index 4,
+    # NamcoSystem1 pattern). Init frames measured in the core (board_tb +hwlo / +hwhi write tap, 2026-12-09).
+    HISCORE_INIT_FRAME = {"foodf": 59, "foodf2": 59, "foodf1": 59, "foodfc": 59}
+    HS_BOTH = {"foodf"}                                   # machines whose .nvm = NVRAM + hiscore ranges
+    FOODF_CLK_PER_FRAME = 6 * 384 * 259                   # clock set 1 (36.288 MHz CLK_SYS): pixel = clk / 6, 384 x 259
     # Players 3 / 4 (top level: joystick_2 / joystick_3, ctl_ids34): Gauntlet / Gauntlet II are 4-player cabinets; the
     # driver's "2 Players" versions (gauntlet2p*, gaunt22p*) and Vindicators Part II keep their players 3 / 4 and COIN4
     # inputs idle (port_fixup)
@@ -168,6 +173,40 @@ class Core(mra_lib.Core):
     JSA_PORTS = {"eprom": "jsa_i_ioports", "klaxp": "jsa_ii_ioports", "guts": "jsa_ii_ioports", "vindictr": "jsa_i_ioports"}
     JSA_SPLIT = {"xybots": ("FFE100", "FFE200")}       # 16-bit ports split per byte (other JSA machines: 260000 / 260010)
     JSA_PORTS_X = {"xybots": "jsa_i_ioports_swapped_coins"}
+
+    def hiscore_xml(self, g):
+        if g["machine"] not in self.HS_BOTH:
+            return super().hiscore_xml(g)
+        lines = self.hiscores.get(g["name"]) or self.hiscores.get(g["parent"] or "")
+        frame = self.HISCORE_INIT_FRAME.get(g["name"], self.HISCORE_INIT_FRAME.get(g["parent"] or ""))
+        if not lines or frame is None:
+            print(f'{g["name"]}: no hiscore.dat entry / measured init frame, NVRAM only')
+            return super().hiscore_xml(g)
+        ents = []
+        for line in lines:
+            if line.startswith("@delay="):
+                continue
+            f = line.split(",")
+            if f[0] != "@:maincpu" or f[1] != "program":
+                raise SystemExit(f'{g["name"]}: unsupported hiscore.dat line {line}')
+            ents.append((int(f[2], 16), int(f[3], 16), int(f[4], 16), int(f[5], 16)))
+        total = sum(n for _, n, _, _ in ents)
+        assert total <= 256, (g["name"], total)                 # top level HS_SCOREWIDTH 8
+        rows = "\n".join(f"            {a >> 24 & 0xFF:02X} {a >> 16 & 0xFF:02X} {a >> 8 & 0xFF:02X} {a & 0xFF:02X} "
+                         f"{n >> 8:02X} {n & 0xFF:02X} {st:02X} {en:02X}" for a, n, st, en in ents)
+        wait = (frame + 2) * self.FOODF_CLK_PER_FRAME
+        header = " ".join(f"{b:02X}" for b in wait.to_bytes(4, "big")) + " " + self.HISCORE_HEADER_TAIL
+        nv = self.NVRAM[g["machine"]]
+        return f"""
+    <rom index="3" md5="none">
+        <part>
+            {header}
+{rows}
+        </part>
+    </rom>
+    <rom index="4"></rom>
+    <nvram index="4" size="{nv + total}"></nvram>
+"""
 
     def four_player(self, g):
         return g["inputs"] == "gauntlet" and "2 Players" not in g["desc"]

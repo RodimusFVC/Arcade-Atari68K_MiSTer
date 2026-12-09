@@ -116,6 +116,38 @@ wire [8:0] spinner_0;
 wire [10:0] nv_address;                  // NVRAM save (index 4): RAM block 0 of every board (2 KB), read by nvram.v
 wire  [7:0] nv_data;
 wire        nv_pause;
+// Food Fight (variant 3) keeps its scores in work RAM, not in the X2212 (scores were lost on reload): its save file is
+// the X2212 image (bytes 0-255, block 0 before the CPUs start) + the hiscore.dat ranges (hiscore.v), split here
+localparam  NV_FF = 25'd256;
+wire        sv_ff    = game_var == 8'd3;
+wire        sv_split = sv_ff && ioctl_index == 8'd4;
+wire        sv_hi    = !sv_split || ioctl_addr >= NV_FF;
+wire [24:0] hs_ioaddr = sv_split ? ioctl_addr - NV_FF : ioctl_addr;
+wire  [7:0] nv_din, hs_din;
+wire        nv_upreq, hs_upreq;
+// hs_dl rises only with the first real score byte: an NVRAM-only file from before must never arm a restore
+reg         hs_got = 1'b0;
+always @(posedge CLK_SYS) begin
+	if (!ioctl_download) hs_got <= 1'b0;
+	else if (ioctl_wr && sv_split && ioctl_addr >= NV_FF) hs_got <= 1'b1;
+end
+wire        hs_dl = ioctl_download && sv_ff && (!sv_split || hs_got || (ioctl_wr && ioctl_addr >= NV_FF));
+// hiscore.v keeps a config / dump across MRA loads (one rbf): both flags restart at each index-0 download
+reg         hs_cfg_now = 1'b0, hs_dump_now = 1'b0;
+always @(posedge CLK_SYS) begin
+	if (ioctl_download && ioctl_index == 8'd0) begin hs_cfg_now <= 1'b0; hs_dump_now <= 1'b0; end
+	if (ioctl_download && ioctl_index == 8'd3) hs_cfg_now <= 1'b1;
+	if (hs_dl && ioctl_index == 8'd4) hs_dump_now <= 1'b1;
+end
+wire        hs_live = hs_cfg_now && sv_ff;
+wire [16:0] hs_address;
+wire  [7:0] hs_data_in, hs_data_out;
+wire        hs_write, hs_pause;
+/* verilator lint_off UNUSED */
+wire        hs_access_read, hs_access_write, hs_configured;
+/* verilator lint_on UNUSED */
+assign ioctl_din        = (sv_split && ioctl_addr >= NV_FF) ? hs_din : nv_din;
+assign ioctl_upload_req = nv_upreq | (hs_live & hs_upreq);
 wire turned    = game_vert ^ status[12];
 
 wire [1:0] ar = status[9:8];
@@ -465,7 +497,7 @@ pause #(8,8,8,43) pause   // CLKSPD = fastest set (42.95 MHz); Food Fight's slow
 	.*,
 	.clk_sys(CLK_SYS),
 	.user_button(m_pause),
-	.pause_request(nv_pause),
+	.pause_request(nv_pause | (hs_live & hs_pause)),
 	.options(~status[20:19])
 );
 
@@ -627,31 +659,65 @@ atari68k_dispatcher board
 	.audio_l(audio_l),
 	.audio_r(audio_r),
 
-	.ioctl_wr4(ioctl_wr & (ioctl_index == 8'd4)),
+	.ioctl_wr4(ioctl_wr & (ioctl_index == 8'd4) & (!sv_split || ioctl_addr < NV_FF)),
 	.nv_addr(nv_address),
-	.nv_q(nv_data)
+	.nv_q(nv_data),
+	.hs_a(hs_address),
+	.hs_d(hs_data_in),
+	.hs_we(hs_write),
+	.hs_q(hs_data_out)
 );
 
 // Board NVRAM (EEPROM 2804 / 2816 / X2212 in RAM block 0) saved as the MRA's index-4 .nvm: the download is written into the
 // block by the dispatcher; nvram.v reads it back when the OSD opens and uploads it if it changed (autosave option).
-nvram #(.DUMPWIDTH(11), .CONFIGINDEX(3), .DUMPINDEX(4), .PAUSEPAD(4)) nvram
+// CONFIGINDEX 252 (never sent): index 3 is the hiscore config, which nvram.v must not take as its compare mask
+nvram #(.DUMPWIDTH(11), .CONFIGINDEX(252), .DUMPINDEX(4), .PAUSEPAD(4)) nvram
 (
 	.clk(CLK_SYS),
 	.paused(pause_cpu),
 	.reset(reset),
 	.autosave(status[21]),
 	.ioctl_upload(ioctl_upload),
-	.ioctl_upload_req(ioctl_upload_req),
+	.ioctl_upload_req(nv_upreq),
 	.ioctl_download(ioctl_download),
-	.ioctl_wr(ioctl_wr),
+	.ioctl_wr(ioctl_wr & (!sv_split || ioctl_addr < NV_FF)),
 	.ioctl_addr(ioctl_addr),
 	.ioctl_index(ioctl_index),
-	.ioctl_din(ioctl_din),
+	.ioctl_din(nv_din),
 	.ioctl_dout(ioctl_dout),
 	.OSD_STATUS(OSD_STATUS),
 	.nvram_address(nv_address),
 	.nvram_data_out(nv_data),
 	.pause_cpu(nv_pause)
+);
+
+// Food Fight scores (hiscore.dat ranges in work RAM 014000 / 018000, through the dispatcher's hs port)
+hiscore #(
+	.HS_ADDRESSWIDTH(17),
+	.CFG_ADDRESSWIDTH(4),
+	.CFG_LENGTHWIDTH(2)
+) hi (
+	.clk(CLK_SYS),
+	.paused(pause_cpu),
+	.reset(reset | ~hs_dump_now),
+	.autosave(status[21]),
+	.ioctl_upload(ioctl_upload & sv_ff),
+	.ioctl_upload_req(hs_upreq),
+	.ioctl_download(hs_dl),
+	.ioctl_wr(ioctl_wr & sv_ff & sv_hi),
+	.ioctl_addr(hs_ioaddr),
+	.ioctl_index(ioctl_index),
+	.OSD_STATUS(OSD_STATUS & hs_live),
+	.data_from_hps(ioctl_dout),
+	.data_from_ram(hs_data_out),
+	.ram_address(hs_address),
+	.data_to_hps(hs_din),
+	.data_to_ram(hs_data_in),
+	.ram_write(hs_write),
+	.ram_intent_read(hs_access_read),
+	.ram_intent_write(hs_access_write),
+	.pause_cpu(hs_pause),
+	.configured(hs_configured)
 );
 
 endmodule

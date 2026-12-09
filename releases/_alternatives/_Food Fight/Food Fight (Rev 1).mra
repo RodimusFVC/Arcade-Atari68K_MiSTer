@@ -65,9 +65,18 @@
         <part crc="0aa962d6" name="136020-112.2p"/>
     </rom>
 
+    <!-- Index 3: Hiscore -->
+    <rom index="3" md5="none">
+        <part>
+            02 2B 6F 00 00 FF 00 02 00 02 00 01 11 11 00 00
+            00 01 7B A8 00 2D 4A 45
+            00 01 7F 64 00 3C 00 2F
+            00 01 86 0E 00 07 35 A5
+        </part>
+    </rom>
     <!-- Index 4: NVRAM -->
     <rom index="4"></rom>
-    <nvram index="4" size="256"></nvram>
+    <nvram index="4" size="368"></nvram>
 
     <remark>Food Fight (Rev 1) (General Computer Corporation (Atari License))</remark>
     <mratimestamp>20261030000000</mratimestamp>

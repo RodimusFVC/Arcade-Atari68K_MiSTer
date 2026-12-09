@@ -55,7 +55,11 @@ module atari68k_dispatcher
 
     input  logic        ioctl_wr4,      // index 4 byte: the saved NVRAM (.nvm), downloaded before the CPUs start
     input  logic [10:0] nv_addr,        // nvram.v reads RAM block 0 back for the save (2 KB: Klax's EEPROM 2816)
-    output logic  [7:0] nv_q
+    output logic  [7:0] nv_q,
+    input  logic [16:0] hs_a,           // hiscore.v (Food Fight): 68000 byte address of its work RAM 014000 / 018000
+    input  logic  [7:0] hs_d,
+    input  logic        hs_we,
+    output logic  [7:0] hs_q
 );
 
 localparam int CLK_HZ = 42_954_545;   // clock set 0 (test card, Gauntlet, Escape); Food Fight runs at 36.288 MHz (set 1)
@@ -707,13 +711,27 @@ end
 
 assign pool_sel = is_tc ? tc_pool_i : is_g ? g_pr_i : is_e ? e_pr_i : is_f ? f_pr_i : is_k ? k_pr_i : is_s ? s_pr_i
                 : is_a ? a_pr_i : is_c ? c_pr_i : is_x ? x_pr_i : is_b ? b_pr_i : is_v ? v_pr_i : '0;
+// Food Fight hiscore: port B of its work RAM blocks (unused by the board) belongs to hiscore.v. 014000-017FFF (mirror
+// 3E3000) = blocks 1 / 2, 018000-01BFFF = blocks 7 / 8; even byte = the high block, odd = the low; word = a[11:1].
+wire       hs_r1 = hs_a[16:14] == 3'b101;
+wire       hs_r2 = hs_a[16:14] == 3'b110;
+wire       hs_hb = ~hs_a[0];
+logic [1:0] hs_src;                                 // RAM q is one clock behind its address: select registered with it
+always_ff @(posedge clk) hs_src <= {hs_r2, hs_hb};
 always_comb begin
     pool_i           = pool_sel;
     pool_i[0].b_addr = ioctl_wr4 ? {5'd0, ioctl_addr[10:0]} : {5'd0, nv_addr};
     pool_i[0].b_d    = ioctl_dout;
     pool_i[0].b_we   = ioctl_wr4;
+    if (is_f) begin
+        pool_i[1].b_addr = {5'd0, hs_a[11:1]};  pool_i[1].b_d = hs_d;  pool_i[1].b_we = hs_we && hs_r1 &&  hs_hb;
+        pool_i[2].b_addr = {5'd0, hs_a[11:1]};  pool_i[2].b_d = hs_d;  pool_i[2].b_we = hs_we && hs_r1 && !hs_hb;
+        pool_i[7].b_addr = {5'd0, hs_a[11:1]};  pool_i[7].b_d = hs_d;  pool_i[7].b_we = hs_we && hs_r2 &&  hs_hb;
+        pool_i[8].b_addr = {5'd0, hs_a[11:1]};  pool_i[8].b_d = hs_d;  pool_i[8].b_we = hs_we && hs_r2 && !hs_hb;
+    end
 end
 assign nv_q = pool_o[0].b_q;
+assign hs_q = hs_src[1] ? (hs_src[0] ? pool_o[7].b_q : pool_o[8].b_q) : (hs_src[0] ? pool_o[1].b_q : pool_o[2].b_q);
 
 function automatic int ram_aw(input int n);
     case (n)
