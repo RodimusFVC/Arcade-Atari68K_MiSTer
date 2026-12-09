@@ -349,8 +349,8 @@ end
 /////////////////////////////  Line renderer  /////////////////////////////
 
 // Renders the next display line into line buffer half ~dbuf (block 13 port A): the 32 playfield tiles (opaque),
-// then the sprites 0x3F -> 0x10 (word pairs 0x7E -> 0x20). A priority-0 sprite pixel always overwrites; a
-// priority-1 pixel only where no earlier sprite pixel landed. Entry =
+// then the sprites 0x3F -> 0x10 (word pairs 0x7E -> 0x20), front to back: a sprite pixel lands only where no earlier
+// sprite pixel landed, and a priority-1 pixel is also hidden by an opaque playfield pixel (pen != 0). Entry =
 // palette index: playfield {color6, pen2}, sprite {0, color5, pen2}. Sprite x wraps mod 256 (drawn at x and
 // x - 256). CRT flip = the display reads the line mirrored and the renderer draws line 223 - y.
 localparam [3:0] R_IDLE = 4'd0, R_PF0 = 4'd1, R_PF1 = 4'd2, R_PF2 = 4'd3, R_PF3 = 4'd4, R_PF4 = 4'd5,
@@ -371,7 +371,8 @@ logic  [7:0] s_x;
 logic  [3:0] s_r;
 logic  [2:0] s_g;                                // gfx fetch step
 logic  [7:0] s_l16, s_l0, s_h16, s_h0;
-logic [255:0] written;
+logic [255:0] written;                           // a sprite pixel landed here this line
+logic [255:0] pf_opq;                            // playfield pixel here is opaque (pen != 0)
 logic        lb_we;
 logic  [7:0] lb_x, lb_d;
 logic  [9:0] pf_ra;
@@ -420,6 +421,7 @@ always_ff @(posedge clk) begin
             lb_we <= 1'b1;
             lb_x  <= {tcol, px[2:0]} + 8'd8;                               // screen x = tile x + 8 (scrollx -8)
             lb_d  <= {t_color, t_pen};
+            pf_opq[{tcol, px[2:0]} + 8'd8] <= t_pen != 2'd0;
             px    <= px + 4'd1;
             if (px == 4'd7) begin
                 tcol <= tcol + 5'd1;
@@ -449,8 +451,8 @@ always_ff @(posedge clk) begin
         end
         R_SPX: begin
             if (s_pen != 2'd0) begin
-                written[s_dx] <= 1'b1;
-                if (!s_d1[13] || !written[s_dx]) begin                      // pri 0, or nothing drawn here yet
+                written[s_dx] <= 1'b1;                                      // set even where it is hidden
+                if (!written[s_dx] && (!s_d1[13] || !pf_opq[s_dx])) begin   // first sprite wins; pri 1 behind playfield
                     lb_we <= 1'b1;
                     lb_x  <= s_dx;
                     lb_d  <= {1'b0, s_d1[12:8], s_pen};
