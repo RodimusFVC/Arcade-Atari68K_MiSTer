@@ -191,7 +191,7 @@ localparam CONF_STR = {
 	"H7P2O[62],Trackball X,Normal,Reversed;",
 	"H7P2O[63],Trackball Y,Normal,Reversed;",
 	"H8P2O[64],Steering Control,Stick / Wheel,Spinner / Paddle / Mouse;",
-	"H8P2O[67:65],Steering Speed,1.0x,0.75x,0.5x,0.25x,0.125x,1.25x,1.5x,2.0x;",
+	"H8P2O[76:73],Steering Speed,1.0x,0.75x,0.5x,0.25x,0.125x,1.25x,1.5x,2.0x,2.5x,3.0x,3.5x,4.0x,5.0x,6.0x,7.0x,8.0x;",
 	"H8P2O[68],Steering Direction,Normal,Reversed;",
 	"H3P2-,Artwork (MAME layout views);",
 	"H3P2O[52:49],View,Off,View 1,View 2,View 3,View 4,View 5,View 6,View 7,View 8,View 9,View 10,View 11,View 12,View 13,View 14,View 15;",
@@ -396,7 +396,7 @@ ctl_ad_stick st1(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .tick(an_tick)
                  .keyd(8'd5), .stick(st_rev ? joystick_l_analog_0[7:0] : 8'd0 - joystick_l_analog_0[7:0]),
                  .inc(st_rev ? dir1[0] : dir1[1]), .dec(st_rev ? dir1[1] : dir1[0]), .val(st_ad));
 ctl_paddle #(.PMIN(8'h00), .PMAX(8'h7F), .PCEN(8'h40), .PAUSE_MODE(1)) st2(.clk(CLK_SYS), .reset(reset),
-                 .pause(pause_cpu), .tick(an_tick), .sensitivity(status[67:65]), .reverse(~st_rev), .paddle(paddle_0),
+                 .pause(pause_cpu), .tick(an_tick), .sensitivity(status[75:73]), .sens_fast(status[76]), .reverse(~st_rev), .paddle(paddle_0),
                  .spinner(spinner_0), .mouse_ev(ms_ev), .mouse_dx(ms_dx), .stick_x(joystick_l_analog_0[7:0]),
                  .left(dir1[1]), .right(dir1[0]), .pos(st_pd));
 assign st_val = status[64] ? st_pd : st_ad;
