@@ -187,7 +187,7 @@ localparam CONF_STR = {
 	"P1OGI,Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
 	"-;",
 	"H6P2,Game Options;",
-	"H7P2O[61:59],Trackball Speed,1.0x,0.75x,0.5x,0.25x,0.125x,1.25x,1.5x,2.0x;",
+	"H7P2O[72:69],Trackball Speed,1.0x,0.75x,0.5x,0.25x,0.125x,1.25x,1.5x,2.0x,2.5x,3.0x,3.5x,4.0x,5.0x,6.0x,7.0x,8.0x;",
 	"H7P2O[62],Trackball X,Normal,Reversed;",
 	"H7P2O[63],Trackball Y,Normal,Reversed;",
 	"H8P2O[64],Steering Control,Stick / Wheel,Spinner / Paddle / Mouse;",
@@ -353,7 +353,7 @@ wire [31:0] stick =
 
 // System 1 analog ports {IN3, IN2, IN1, IN0} by input mode (game_cfg byte 24): 1 = Marble Madness trackballs
 // (IPT_TRACKBALL, sensitivity 30, key delta 30, X reversed; P1 = mouse + left stick + D-pad, P2 = left stick + D-pad;
-// OSD Trackball Speed = osd_sens, Trackball X / Y = direction, XORed with the board's own reversed X);
+// OSD Trackball Speed (16 steps, 0.125x-8x: bit 72 = ctl_dial_mame sens_fast) = osd_sens, Trackball X / Y = direction, XORed with the board's own reversed X);
 wire       ms_ev;
 wire [9:0] ms_dx, ms_dy;
 /* verilator lint_off PINCONNECTEMPTY */
@@ -363,19 +363,19 @@ wire an_tick;
 ctl_tick an_tk(.clk(CLK_SYS), .pause(pause_cpu), .vblank(vblank), .period(18'd0), .tick(an_tick));
 wire [7:0] tb_p1x, tb_p1y, tb_p2x, tb_p2y;
 ctl_dial_mame tb1x(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd38), .keyd(8'd30),
-                   .reverse(~status[62]), .osd_sens(status[61:59]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(ms_ev), .mouse_d(ms_dx[8:0]),
+                   .reverse(~status[62]), .osd_sens(status[71:69]), .sens_fast(status[72]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(ms_ev), .mouse_d(ms_dx[8:0]),
                    .stick(joystick_l_analog_0[7:0]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir1[1]), .inc(dir1[0]),
                    .pos(tb_p1x));
 ctl_dial_mame tb1y(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd38), .keyd(8'd30),
-                   .reverse(status[63]), .osd_sens(status[61:59]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(ms_ev), .mouse_d(ms_dy[8:0]),
+                   .reverse(status[63]), .osd_sens(status[71:69]), .sens_fast(status[72]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(ms_ev), .mouse_d(ms_dy[8:0]),
                    .stick(joystick_l_analog_0[15:8]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir1[3]), .inc(dir1[2]),
                    .pos(tb_p1y));
 ctl_dial_mame tb2x(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd38), .keyd(8'd30),
-                   .reverse(~status[62]), .osd_sens(status[61:59]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
+                   .reverse(~status[62]), .osd_sens(status[71:69]), .sens_fast(status[72]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
                    .stick(joystick_l_analog_1[7:0]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir2[1]), .inc(dir2[0]),
                    .pos(tb_p2x));
 ctl_dial_mame tb2y(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd38), .keyd(8'd30),
-                   .reverse(status[63]), .osd_sens(status[61:59]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
+                   .reverse(status[63]), .osd_sens(status[71:69]), .sens_fast(status[72]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
                    .stick(joystick_l_analog_1[15:8]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir2[3]), .inc(dir2[2]),
                    .pos(tb_p2y));
 // 3 = Road Runner Hall-effect stick (IPT_AD_STICK 0x10-0xF0, rest 0x80, key delta 10; IN0 = Y, IN1 = X reversed)
