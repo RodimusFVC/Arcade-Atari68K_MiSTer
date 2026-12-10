@@ -147,7 +147,22 @@ wire        hs_write, hs_pause;
 wire        hs_access_read, hs_access_write, hs_configured;
 /* verilator lint_on UNUSED */
 assign ioctl_din        = (sv_split && ioctl_addr >= NV_FF) ? hs_din : nv_din;
-assign ioctl_upload_req = nv_upreq | (hs_live & hs_upreq);
+// First save of a game: nvram.v uploads only when the RAM changed since its last OSD-open snapshot and Autosave was
+// already on, so a board that never writes its NVRAM (Blasteroids: blank EEPROM fill) never got a file after Autosave
+// was turned on. With Autosave on and no .nvm loaded or written yet for this game, the end of an OSD-open snapshot
+// (nv_pause falling) requests one upload: nvram.v sends its snapshot = the current defaults.
+reg         nv_have = 1'b0, nv_force = 1'b0, nv_pause_d = 1'b0;
+always @(posedge CLK_SYS) begin
+	nv_pause_d <= nv_pause;
+	if (ioctl_download && ioctl_index == 8'd0) nv_have <= 1'b0;
+	if (ioctl_wr && ioctl_index == 8'd4)       nv_have <= 1'b1;
+	if (ioctl_upload && ioctl_index == 8'd4) begin
+		nv_have  <= 1'b1;
+		nv_force <= 1'b0;
+	end
+	else if (nv_pause_d && !nv_pause && status[21] && !nv_have) nv_force <= 1'b1;
+end
+assign ioctl_upload_req = nv_upreq | (hs_live & hs_upreq) | nv_force;
 wire turned    = game_vert ^ status[12];
 
 wire [1:0] ar = status[9:8];
