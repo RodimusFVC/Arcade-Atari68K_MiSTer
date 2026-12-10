@@ -111,6 +111,7 @@ wire game_vert = game_flags[4];
 wire [2:0] an_mode = game_cfg[194:192];            // System 1 input mode (game_cfg byte 24), see the analog section
 wire       osd_tb  = game_var == 8'd5 && an_mode == 3'd1;   // trackball options (Marble Madness)
 wire       osd_st  = game_var == 8'd5 && an_mode == 3'd4;   // steering options (Road Blasters)
+wire       osd_dl  = game_var == 8'd8 || game_var == 8'd9;   // dial speed (Bad Lands, Blasteroids)
 wire [7:0] paddle_0;
 wire [8:0] spinner_0;
 wire [10:0] nv_address;                  // NVRAM save (index 4): RAM block 0 of every board (2 KB), read by nvram.v
@@ -193,6 +194,7 @@ localparam CONF_STR = {
 	"H8P2O[64],Steering Control,Stick / Wheel,Spinner / Paddle / Mouse;",
 	"H8P2O[76:73],Steering Speed,1.0x,0.75x,0.5x,0.25x,0.125x,1.25x,1.5x,2.0x,2.5x,3.0x,3.5x,4.0x,5.0x,6.0x,7.0x,8.0x;",
 	"H8P2O[68],Steering Direction,Normal,Reversed;",
+	"H9P2O[80:77],Dial Speed,1.0x,0.75x,0.5x,0.25x,0.125x,1.25x,1.5x,2.0x,2.5x,3.0x,3.5x,4.0x,5.0x,6.0x,7.0x,8.0x;",
 	"H3P2-,Artwork (MAME layout views);",
 	"H3P2O[52:49],View,Off,View 1,View 2,View 3,View 4,View 5,View 6,View 7,View 8,View 9,View 10,View 11,View 12,View 13,View 14,View 15;",
 	"H3P2O[53],Backdrop,On,Off;",
@@ -230,7 +232,7 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 
 	.buttons(buttons),
 	.status(status),
-	.status_menumask({~osd_st, ~osd_tb, ~(art_avail | osd_tb | osd_st), game_vert, ~game_vert, ~art_avail, 1'b1, ~art_avail,
+	.status_menumask({~osd_dl, ~osd_st, ~osd_tb, ~(art_avail | osd_tb | osd_st | osd_dl), game_vert, ~game_vert, ~art_avail, 1'b1, ~art_avail,
 	                  direct_video}),
 
 	.ioctl_download(ioctl_download),
@@ -362,18 +364,10 @@ ctl_mouse mouse(.clk(CLK_SYS), .ps2_mouse(ps2_mouse), .ev(ms_ev), .dx(ms_dx), .d
 wire an_tick;
 ctl_tick an_tk(.clk(CLK_SYS), .pause(pause_cpu), .vblank(vblank), .period(18'd0), .tick(an_tick));
 wire [7:0] tb_p1x, tb_p1y, tb_p2x, tb_p2y;
-ctl_dial_mame tb1x(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd38), .keyd(8'd30),
-                   .reverse(~status[62]), .osd_sens(status[71:69]), .sens_fast(status[72]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(ms_ev), .mouse_d(ms_dx[8:0]),
-                   .stick(joystick_l_analog_0[7:0]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir1[1]), .inc(dir1[0]),
-                   .pos(tb_p1x));
 ctl_dial_mame tb1y(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd38), .keyd(8'd30),
                    .reverse(status[63]), .osd_sens(status[71:69]), .sens_fast(status[72]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(ms_ev), .mouse_d(ms_dy[8:0]),
                    .stick(joystick_l_analog_0[15:8]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir1[3]), .inc(dir1[2]),
                    .pos(tb_p1y));
-ctl_dial_mame tb2x(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd38), .keyd(8'd30),
-                   .reverse(~status[62]), .osd_sens(status[71:69]), .sens_fast(status[72]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
-                   .stick(joystick_l_analog_1[7:0]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir2[1]), .inc(dir2[0]),
-                   .pos(tb_p2x));
 ctl_dial_mame tb2y(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd38), .keyd(8'd30),
                    .reverse(status[63]), .osd_sens(status[71:69]), .sens_fast(status[72]), .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
                    .stick(joystick_l_analog_1[15:8]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir2[3]), .inc(dir2[2]),
@@ -405,30 +399,32 @@ ctl_pedal #(.FULL(8'hFF), .RAMP(8'd64), .PAUSE_MODE(1)) pd1(.clk(CLK_SYS), .paus
                  .accel_btn(dir1[3] | joystick_0[4] | kb[4]), .brake_btn(1'b0), .analog_en(1'b1), .axis(joystick_l_analog_0[15:8]),
                  .trig_en(1'b1), .accel_trig(joystick_rt_analog_0), .accel(pd_acc), .brake());
 /* verilator lint_on PINCONNECTEMPTY */
-// Blasteroids (variant 9): rotation dials DIAL0 / DIAL1 (IPT_DIAL, sensitivity 60, key delta 10); P1 = mouse X +
-// spinner + left stick X + D-pad left / right, P2 = left stick X + D-pad left / right
-wire [7:0] bd_p1, bd_p2;
-ctl_dial_mame bd1(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd60), .keyd(8'd10),
-                  .reverse(1'b0), .osd_sens(3'd0), .wheel(1'b0), .spinner(spinner_0), .mouse_ev(ms_ev), .mouse_d(ms_dx[8:0]),
+// Bad Lands (variant 8: two steering wheels) and Blasteroids (variant 9: rotation dials DIAL0 / DIAL1) share one
+// dial pair: both are IPT_DIAL free-running 8-bit counters, key delta 10, with the same sources (P1 = mouse X + spinner +
+// left stick X + D-pad left / right, P2 = its left stick X + D-pad); only the dial sensitivity differs (Bad Lands 50 ->
+// sens 64, Blasteroids 60). One game runs at a time, so each keeps exactly its own behaviour (shared to fit: the OSD
+// Dial Speed made the scaling live in all four former instances). analog = {-, -, P2, P1}
+wire [7:0] dl_p1, dl_p2;
+wire [7:0] dl_sens = game_var == 8'd8 ? 8'd64 : 8'd60;
+// X axes shared between Marble Madness's trackball (tb_p1x / tb_p2x: every game but Bad Lands / Blasteroids) and the Bad Lands / Blasteroids dials
+// (dl_p1 / dl_p2): same sources (P1 = mouse X + stick X + D-pad left / right, P2 = stick X + D-pad); sensitivity, key
+// delta, direction, OSD speed and the P1 spinner are chosen per game (one game runs at a time; shared to fit)
+ctl_dial_mame ax1(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(osd_dl ? dl_sens : 8'd38),
+                  .keyd(osd_dl ? 8'd10 : 8'd30), .reverse(~osd_dl & ~status[62]),
+                  .osd_sens(osd_dl ? status[79:77] : status[71:69]), .sens_fast(osd_dl ? status[80] : status[72]),
+                  .wheel(1'b0), .spinner(osd_dl ? spinner_0 : 9'd0), .mouse_ev(ms_ev), .mouse_d(ms_dx[8:0]),
                   .stick(joystick_l_analog_0[7:0]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir1[1]), .inc(dir1[0]),
-                  .pos(bd_p1));
-ctl_dial_mame bd2(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd60), .keyd(8'd10),
-                  .reverse(1'b0), .osd_sens(3'd0), .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
+                  .pos(tb_p1x));
+ctl_dial_mame ax2(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(osd_dl ? dl_sens : 8'd38),
+                  .keyd(osd_dl ? 8'd10 : 8'd30), .reverse(~osd_dl & ~status[62]),
+                  .osd_sens(osd_dl ? status[79:77] : status[71:69]), .sens_fast(osd_dl ? status[80] : status[72]),
+                  .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
                   .stick(joystick_l_analog_1[7:0]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir2[1]), .inc(dir2[0]),
-                  .pos(bd_p2));
-// Bad Lands (variant 8): two steering wheels, IPT_DIAL (sensitivity 50, key delta 10) = free-running 8-bit counters:
-// P1 = mouse X + spinner + left stick X (rate) + D-pad left / right, P2 = its left stick X + D-pad; analog = {-, -, P2, P1}
-wire [7:0] bl_st1, bl_st2;
-ctl_dial_mame bl1(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd64), .keyd(8'd10),
-                  .reverse(1'b0), .osd_sens(3'd0), .wheel(1'b0), .spinner(spinner_0), .mouse_ev(ms_ev), .mouse_d(ms_dx[8:0]),
-                  .stick(joystick_l_analog_0[7:0]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir1[1]), .inc(dir1[0]),
-                  .pos(bl_st1));
-ctl_dial_mame bl2(.clk(CLK_SYS), .reset(reset), .pause(pause_cpu), .frame(an_tick), .sens(8'd64), .keyd(8'd10),
-                  .reverse(1'b0), .osd_sens(3'd0), .wheel(1'b0), .spinner(9'd0), .mouse_ev(1'b0), .mouse_d(9'd0),
-                  .stick(joystick_l_analog_1[7:0]), .paddle(8'd0), .use_paddle(1'b0), .dec(dir2[1]), .inc(dir2[0]),
-                  .pos(bl_st2));
-wire [31:0] analog  = game_var == 8'd8 ? {16'h0000, bl_st2, bl_st1}
-                    : game_var == 8'd9 ? {16'h0000, bd_p2, bd_p1}
+                  .pos(tb_p2x));
+assign dl_p1 = tb_p1x;
+assign dl_p2 = tb_p2x;
+wire [31:0] analog  = game_var == 8'd8 ? {16'h0000, dl_p2, dl_p1}
+                    : game_var == 8'd9 ? {16'h0000, dl_p2, dl_p1}
                     : an_mode == 3'd1 ? {tb_p2y, tb_p2x, tb_p1y, tb_p1x}
                     : an_mode == 3'd3 ? {16'h8080, ad_p1x, ad_p1y}
                     : an_mode == 3'd4 ? {16'h8080, pd_acc, st_val} : 32'h80808080;
@@ -709,7 +705,7 @@ nvram #(.DUMPWIDTH(11), .CONFIGINDEX(252), .DUMPINDEX(4), .PAUSEPAD(4)) nvram
 // Food Fight scores (hiscore.dat ranges in work RAM 014000 / 018000, through the dispatcher's hs port)
 hiscore #(
 	.HS_ADDRESSWIDTH(17),
-	.CFG_ADDRESSWIDTH(4),
+	.CFG_ADDRESSWIDTH(2),                    // 4 hiscore.dat entries (Food Fight uses 3)
 	.CFG_LENGTHWIDTH(2)
 ) hi (
 	.clk(CLK_SYS),
